@@ -1,0 +1,37 @@
+query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestYear: Int!) {
+  seasonBest: animeList(year: $currentYear, season: $currentSeason, pageSize: 12) {
+    content {
+      ...AnimeCard
+    }
+  }
+  seasonPopular: animeList(
+    year: $currentYear
+    season: $currentSeason
+    pageSize: 12
+    sortBy: POPULARITY
+  ) {
+    content {
+      ...AnimeCard
+    }
+  }
+  yearlyBest: animeList(year: $yearlyBestYear, pageSize: 12) {
+    content {
+      ...AnimeCard
+    }
+  }
+  allTimeBest: animeList(pageSize: 12) {
+    content {
+      ...AnimeCard
+    }
+  }
+}
+
+fragment AnimeCard on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+}
