@@ -20,7 +20,11 @@ export default defineConfig<"webpack5">(async (merge) => {
       "@": path.resolve(__dirname, "..", "src"),
     },
     framework: "vue3",
-    compiler: "webpack5",
+    compiler: {
+      type: "webpack5",
+      // 关闭开发模式的依赖预编译，避免 Vue 被打包成两份
+      prebundle: { enable: false },
+    },
     cache: {
       enable: true, // Webpack 持久化缓存配置，建议开启。默认配置请参考：https://docs.taro.zone/docs/config-detail#cache
       // PostCSS 配置变更时使缓存失效
