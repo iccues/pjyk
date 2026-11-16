@@ -2,16 +2,21 @@
 import { computed } from "vue";
 
 import type { AnimeCardFragment } from "@/graphql/generated/graphql";
+import { openPage } from "@/utils/navigation";
 
 const props = defineProps<{
   anime: AnimeCardFragment;
 }>();
 
 const title = computed(() => props.anime.title.titleCn || props.anime.title.titleNative || "");
+
+const openDetail = () => {
+  openPage(`/pages/anime/index?animeId=${props.anime.animeId}`);
+};
 </script>
 
 <template>
-  <view class="w-full">
+  <view class="w-full" @tap="openDetail">
     <!-- 用 padding 撑出 1:1.4 的封面比例 -->
     <view
       class="relative h-0 w-full overflow-hidden rounded-xl bg-gray-100 pt-[140%] shadow-[0_0_0_2px_rgba(16,24,40,0.1)]"

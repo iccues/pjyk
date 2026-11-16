@@ -35,3 +35,42 @@ fragment AnimeCard on Anime {
   coverImage
   averageScore
 }
+
+query GetAnimeDetail($animeId: ID!) {
+  anime(animeId: $animeId) {
+    animeId
+    coverImage
+    startDate
+    averageScore
+    popularity
+    title {
+      titleNative
+      titleRomaji
+      titleEn
+      titleCn
+    }
+    mappings {
+      mappingId
+      ...MappingItem
+    }
+  }
+}
+
+fragment MappingItem on Mapping {
+  platformKey {
+    platform
+    platformId
+  }
+  rawScore
+  normalizedScore
+  rawPopularity
+  normalizedPopularity
+}
+
+query GetSeasonAnime($year: Int!, $season: Season!) {
+  animeList(year: $year, season: $season, pageSize: 13) {
+    content {
+      ...AnimeCard
+    }
+  }
+}

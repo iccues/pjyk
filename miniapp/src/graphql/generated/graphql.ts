@@ -4,6 +4,11 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
+export type Platform =
+  | 'AniList'
+  | 'Bangumi'
+  | 'MyAnimeList';
+
 export type Season =
   | 'FALL'
   | 'SPRING'
@@ -20,6 +25,23 @@ export type GetHomeAnimeRowsQueryVariables = Exact<{
 export type GetHomeAnimeRowsQuery = { seasonBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, seasonPopular: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, yearlyBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, allTimeBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
 
 export type AnimeCardFragment = { animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } };
+
+export type GetAnimeDetailQueryVariables = Exact<{
+  animeId: number;
+}>;
+
+
+export type GetAnimeDetailQuery = { anime: { animeId: number, coverImage: string | null, startDate: string | null, averageScore: number | null, popularity: number | null, title: { titleNative: string | null, titleRomaji: string | null, titleEn: string | null, titleCn: string | null }, mappings: Array<{ mappingId: number, rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } }> } | null };
+
+export type MappingItemFragment = { rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } };
+
+export type GetSeasonAnimeQueryVariables = Exact<{
+  year: number;
+  season: Season;
+}>;
+
+
+export type GetSeasonAnimeQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -50,6 +72,18 @@ export const AnimeCardFragmentDoc = new TypedDocumentString(`
   averageScore
 }
     `, {"fragmentName":"AnimeCard"}) as unknown as TypedDocumentString<AnimeCardFragment, unknown>;
+export const MappingItemFragmentDoc = new TypedDocumentString(`
+    fragment MappingItem on Mapping {
+  platformKey {
+    platform
+    platformId
+  }
+  rawScore
+  normalizedScore
+  rawPopularity
+  normalizedPopularity
+}
+    `, {"fragmentName":"MappingItem"}) as unknown as TypedDocumentString<MappingItemFragment, unknown>;
 export const GetHomeAnimeRowsDocument = new TypedDocumentString(`
     query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestYear: Int!) {
   seasonBest: animeList(year: $currentYear, season: $currentSeason, pageSize: 12) {
@@ -87,3 +121,50 @@ export const GetHomeAnimeRowsDocument = new TypedDocumentString(`
   coverImage
   averageScore
 }`) as unknown as TypedDocumentString<GetHomeAnimeRowsQuery, GetHomeAnimeRowsQueryVariables>;
+export const GetAnimeDetailDocument = new TypedDocumentString(`
+    query GetAnimeDetail($animeId: ID!) {
+  anime(animeId: $animeId) {
+    animeId
+    coverImage
+    startDate
+    averageScore
+    popularity
+    title {
+      titleNative
+      titleRomaji
+      titleEn
+      titleCn
+    }
+    mappings {
+      mappingId
+      ...MappingItem
+    }
+  }
+}
+    fragment MappingItem on Mapping {
+  platformKey {
+    platform
+    platformId
+  }
+  rawScore
+  normalizedScore
+  rawPopularity
+  normalizedPopularity
+}`) as unknown as TypedDocumentString<GetAnimeDetailQuery, GetAnimeDetailQueryVariables>;
+export const GetSeasonAnimeDocument = new TypedDocumentString(`
+    query GetSeasonAnime($year: Int!, $season: Season!) {
+  animeList(year: $year, season: $season, pageSize: 13) {
+    content {
+      ...AnimeCard
+    }
+  }
+}
+    fragment AnimeCard on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+}`) as unknown as TypedDocumentString<GetSeasonAnimeQuery, GetSeasonAnimeQueryVariables>;

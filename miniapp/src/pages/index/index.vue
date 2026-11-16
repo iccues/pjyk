@@ -3,29 +3,17 @@ import { useLoad } from "@tarojs/taro";
 import { computed, ref, shallowRef } from "vue";
 
 import AnimeListRow from "@/components/AnimeListRow.vue";
-import {
-  GetHomeAnimeRowsDocument,
-  type GetHomeAnimeRowsQuery,
-  type Season,
-} from "@/graphql/generated/graphql";
+import { GetHomeAnimeRowsDocument, type GetHomeAnimeRowsQuery } from "@/graphql/generated/graphql";
 import { errorMessage, request } from "@/graphql/request";
-
-const SEASON_NAME_MAP: Record<Season, string> = {
-  WINTER: "1月",
-  SPRING: "4月",
-  SUMMER: "7月",
-  FALL: "10月",
-};
+import { formatSeason, seasonOfMonth } from "@/utils/season";
 
 // 按当前月份确定年份和季度
 const now = new Date();
 const currentYear = now.getFullYear();
-const currentSeason = (["WINTER", "SPRING", "SUMMER", "FALL"] as const)[
-  Math.floor(now.getMonth() / 3)
-];
+const currentSeason = seasonOfMonth(now.getMonth() + 1);
 // 1 月季度时年度最佳取上一年
 const yearlyBestYear = currentSeason === "WINTER" ? currentYear - 1 : currentYear;
-const seasonName = `${currentYear}年${SEASON_NAME_MAP[currentSeason]}`;
+const seasonName = formatSeason(currentYear, currentSeason);
 
 const data = shallowRef<GetHomeAnimeRowsQuery>();
 const loading = ref(true);

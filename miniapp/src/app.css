@@ -1,1 +1,6 @@
 @import "weapp-tailwindcss";
+
+/* 大号数字使用的字体 */
+@theme {
+  --font-number: -apple-system, "SF Pro Display", "Helvetica Neue", Roboto, Arial, sans-serif;
+}
