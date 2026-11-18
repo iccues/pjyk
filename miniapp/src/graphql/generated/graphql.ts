@@ -15,6 +15,10 @@ export type Season =
   | 'SUMMER'
   | 'WINTER';
 
+export type SortBy =
+  | 'POPULARITY'
+  | 'SCORE';
+
 export type GetHomeAnimeRowsQueryVariables = Exact<{
   currentYear: number;
   currentSeason: Season;
@@ -42,6 +46,17 @@ export type GetSeasonAnimeQueryVariables = Exact<{
 
 
 export type GetSeasonAnimeQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
+
+export type GetAnimeListQueryVariables = Exact<{
+  year?: number | null | undefined;
+  season?: Season | null | undefined;
+  sortBy?: SortBy | null | undefined;
+  pageNumber: number;
+  pageSize: number;
+}>;
+
+
+export type GetAnimeListQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -168,3 +183,31 @@ export const GetSeasonAnimeDocument = new TypedDocumentString(`
   coverImage
   averageScore
 }`) as unknown as TypedDocumentString<GetSeasonAnimeQuery, GetSeasonAnimeQueryVariables>;
+export const GetAnimeListDocument = new TypedDocumentString(`
+    query GetAnimeList($year: Int, $season: Season, $sortBy: SortBy, $pageNumber: Int!, $pageSize: Int!) {
+  animeList(
+    year: $year
+    season: $season
+    sortBy: $sortBy
+    pageNumber: $pageNumber
+    pageSize: $pageSize
+  ) {
+    content {
+      ...AnimeCard
+    }
+    pageInfo {
+      number
+      totalElements
+      totalPages
+    }
+  }
+}
+    fragment AnimeCard on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+}`) as unknown as TypedDocumentString<GetAnimeListQuery, GetAnimeListQueryVariables>;

@@ -74,3 +74,28 @@ query GetSeasonAnime($year: Int!, $season: Season!) {
     }
   }
 }
+
+query GetAnimeList(
+  $year: Int
+  $season: Season
+  $sortBy: SortBy
+  $pageNumber: Int!
+  $pageSize: Int!
+) {
+  animeList(
+    year: $year
+    season: $season
+    sortBy: $sortBy
+    pageNumber: $pageNumber
+    pageSize: $pageSize
+  ) {
+    content {
+      ...AnimeCard
+    }
+    pageInfo {
+      number
+      totalElements
+      totalPages
+    }
+  }
+}

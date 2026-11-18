@@ -1,8 +1,8 @@
 import type { Season } from "@/graphql/generated/graphql";
 
-const SEASONS = ["WINTER", "SPRING", "SUMMER", "FALL"] as const satisfies readonly Season[];
+export const SEASONS = ["WINTER", "SPRING", "SUMMER", "FALL"] as const satisfies readonly Season[];
 
-const SEASON_NAME_MAP: Record<Season, string> = {
+export const SEASON_NAME_MAP: Record<Season, string> = {
   WINTER: "1月",
   SPRING: "4月",
   SUMMER: "7月",

@@ -1,19 +1,30 @@
 <script setup lang="ts">
 import type { AnimeCardFragment } from "@/graphql/generated/graphql";
+import { openPage } from "@/utils/navigation";
 
 import AnimeCard from "./AnimeCard.vue";
 import AnimeCardSkeleton from "./AnimeCardSkeleton.vue";
 
-defineProps<{
+const props = defineProps<{
   title: string;
+  moreUrl: string;
   animeList?: AnimeCardFragment[];
   loading: boolean;
 }>();
+
+const openMore = () => {
+  openPage(props.moreUrl);
+};
 </script>
 
 <template>
   <view>
-    <view class="px-5 text-[34px] font-bold text-gray-900">{{ title }}</view>
+    <view class="px-5">
+      <view class="inline-flex items-center gap-2" @tap="openMore">
+        <text class="text-[34px] font-bold text-gray-900">{{ title }}</text>
+        <view class="size-2 transform-[rotate(-45deg)] border-r-4 border-b-4 text-gray-400" />
+      </view>
+    </view>
 
     <view v-if="!loading && !animeList?.length" class="py-10 text-center text-[30px] text-gray-600">
       暂无数据

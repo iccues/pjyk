@@ -12,6 +12,7 @@ import {
   type GetAnimeDetailQuery,
 } from "@/graphql/generated/graphql";
 import { errorMessage, request } from "@/graphql/request";
+import { listPageUrl } from "@/utils/filters";
 import { formatInteger } from "@/utils/format";
 import { formatSeason, seasonOfStartMonth } from "@/utils/season";
 
@@ -179,6 +180,7 @@ useLoad((options: { animeId?: string }) => {
     <view v-if="animeSeason" class="mt-8">
       <AnimeListRow
         :title="`更多${formatSeason(animeSeason.year, animeSeason.season)}的动画`"
+        :more-url="listPageUrl(animeSeason)"
         :anime-list="seasonAnimeList"
         :loading="seasonLoading"
       />

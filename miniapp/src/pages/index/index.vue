@@ -5,6 +5,7 @@ import { computed, ref, shallowRef } from "vue";
 import AnimeListRow from "@/components/AnimeListRow.vue";
 import { GetHomeAnimeRowsDocument, type GetHomeAnimeRowsQuery } from "@/graphql/generated/graphql";
 import { errorMessage, request } from "@/graphql/request";
+import { listPageUrl } from "@/utils/filters";
 import { formatSeason, seasonOfMonth } from "@/utils/season";
 
 // 按当前月份确定年份和季度
@@ -36,18 +37,30 @@ const load = async () => {
 };
 
 const rows = computed(() => [
-  { key: "seasonBest", title: `${seasonName}最佳`, animeList: data.value?.seasonBest.content },
+  {
+    key: "seasonBest",
+    title: `${seasonName}最佳`,
+    moreUrl: listPageUrl({ year: currentYear, season: currentSeason }),
+    animeList: data.value?.seasonBest.content,
+  },
   {
     key: "seasonPopular",
     title: `${seasonName}最热`,
+    moreUrl: listPageUrl({ year: currentYear, season: currentSeason, sortBy: "POPULARITY" }),
     animeList: data.value?.seasonPopular.content,
   },
   {
     key: "yearlyBest",
     title: `${yearlyBestYear}年度最佳`,
+    moreUrl: listPageUrl({ year: yearlyBestYear }),
     animeList: data.value?.yearlyBest.content,
   },
-  { key: "allTimeBest", title: "历史最佳", animeList: data.value?.allTimeBest.content },
+  {
+    key: "allTimeBest",
+    title: "历史最佳",
+    moreUrl: listPageUrl({}),
+    animeList: data.value?.allTimeBest.content,
+  },
 ]);
 
 useLoad(() => {
@@ -72,6 +85,7 @@ useLoad(() => {
       v-for="row in rows"
       :key="row.key"
       :title="row.title"
+      :more-url="row.moreUrl"
       :anime-list="row.animeList"
       :loading="loading"
     />
