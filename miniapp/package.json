@@ -34,6 +34,8 @@
     "@graphql-codegen/cli": "^7.4.6",
     "@graphql-codegen/client-preset": "^6.2.3",
     "@graphql-typed-document-node/core": "^3.2.0",
+    "@iconify-json/material-symbols": "^1.2.101",
+    "@iconify/tailwind4": "^1.2.3",
     "@tailwindcss/postcss": "^4.1.7",
     "@tarojs/cli": "4.3.0",
     "@tarojs/taro-loader": "4.3.0",

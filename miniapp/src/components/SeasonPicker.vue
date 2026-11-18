@@ -72,10 +72,10 @@ const onChange = (event: { detail: { value: number[] } }) => {
     @cancel="resetColumns"
   >
     <view
-      class="flex h-7.5 items-center gap-2 rounded-lg bg-gray-100 px-2.5 text-[26px] font-semibold whitespace-nowrap text-gray-900"
+      class="flex h-7.5 items-center gap-1 rounded-lg bg-gray-100 pr-1.5 pl-2.5 text-[26px] font-semibold whitespace-nowrap text-gray-900"
     >
       <text>{{ label }}</text>
-      <view class="-mt-0.75 size-1.25 transform-[rotate(45deg)] border-r-[3px] border-b-[3px]" />
+      <view class="icon-[material-symbols--keyboard-arrow-down-rounded] size-4.5 shrink-0" />
     </view>
   </picker>
 </template>

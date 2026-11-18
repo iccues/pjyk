@@ -20,9 +20,9 @@ const openMore = () => {
 <template>
   <view>
     <view class="px-5">
-      <view class="inline-flex items-center gap-2" @tap="openMore">
+      <view class="inline-flex items-center gap-1" @tap="openMore">
         <text class="text-[34px] font-bold text-gray-900">{{ title }}</text>
-        <view class="size-2 transform-[rotate(-45deg)] border-r-4 border-b-4 text-gray-400" />
+        <view class="icon-[material-symbols--chevron-right-rounded] size-6 shrink-0 text-gray-400" />
       </view>
     </view>
 

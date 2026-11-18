@@ -1,5 +1,8 @@
 @import "weapp-tailwindcss";
 
+/* Iconify 图标类 */
+@plugin "@iconify/tailwind4";
+
 /* 大号数字使用的字体 */
 @theme {
   --font-number: -apple-system, "SF Pro Display", "Helvetica Neue", Roboto, Arial, sans-serif;

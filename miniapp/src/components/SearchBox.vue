@@ -17,13 +17,7 @@ const clear = () => {
 
 <template>
   <view class="flex h-9 items-center rounded-lg bg-gray-100 pl-3">
-    <!-- 放大镜图标 -->
-    <view class="relative size-4 shrink-0">
-      <view class="absolute top-0 left-0 size-3 rounded-full border-[3px] border-gray-400" />
-      <view
-        class="absolute top-[23px] left-2.25 h-[3px] w-1.75 transform-[rotate(45deg)] rounded-full bg-gray-400"
-      />
-    </view>
+    <view class="icon-[material-symbols--search-rounded] size-4.5 shrink-0 text-gray-400" />
 
     <input
       :value="keyword"
@@ -39,16 +33,9 @@ const clear = () => {
       @confirm="emit('confirm')"
     />
 
-    <!-- 清空按钮：灰色圆底加白色叉 -->
+    <!-- 清空按钮 -->
     <view v-if="keyword" class="flex h-full w-9 shrink-0 items-center justify-center" @tap="clear">
-      <view class="relative size-4 rounded-full bg-gray-400">
-        <view
-          class="absolute top-1/2 left-1/2 h-[3px] w-2 transform-[translate(-50%,-50%)_rotate(45deg)] rounded-full bg-white"
-        />
-        <view
-          class="absolute top-1/2 left-1/2 h-[3px] w-2 transform-[translate(-50%,-50%)_rotate(-45deg)] rounded-full bg-white"
-        />
-      </view>
+      <view class="icon-[material-symbols--cancel-rounded] size-5 text-gray-400" />
     </view>
   </view>
 </template>
