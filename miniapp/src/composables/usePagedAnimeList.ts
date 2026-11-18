@@ -1,14 +1,12 @@
 import { ref, shallowRef } from "vue";
 
-import type { AnimeCardFragment, GetAnimeListQuery } from "@/graphql/generated/graphql";
+import type { AnimeCardFragment, AnimeListFragment } from "@/graphql/generated/graphql";
 import { errorMessage } from "@/graphql/request";
-
-type AnimePage = GetAnimeListQuery["animeList"];
 
 /**
  * 触底加载的动画列表，fetchPage 接收从 0 开始的页码
  */
-export function usePagedAnimeList(fetchPage: (pageNumber: number) => Promise<AnimePage>) {
+export function usePagedAnimeList(fetchPage: (pageNumber: number) => Promise<AnimeListFragment>) {
   const items = shallowRef<AnimeCardFragment[]>([]);
   const total = ref(0);
   const loading = ref(true);
@@ -38,13 +36,20 @@ export function usePagedAnimeList(fetchPage: (pageNumber: number) => Promise<Ani
     }
   };
 
-  // 清空列表并加载第一页
-  const reset = () => {
+  // 丢弃进行中的请求并清空列表
+  const clear = () => {
     generation++;
     items.value = [];
     total.value = 0;
+    loading.value = false;
+    error.value = undefined;
     finished.value = false;
     nextPage = 0;
+  };
+
+  // 清空列表并加载第一页
+  const reset = () => {
+    clear();
     return load();
   };
 
@@ -54,5 +59,5 @@ export function usePagedAnimeList(fetchPage: (pageNumber: number) => Promise<Ani
     await load();
   };
 
-  return { items, total, loading, error, finished, reset, loadMore, retry: load };
+  return { items, total, loading, error, finished, clear, reset, loadMore, retry: load };
 }

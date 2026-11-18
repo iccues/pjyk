@@ -58,6 +58,17 @@ export type GetAnimeListQueryVariables = Exact<{
 
 export type GetAnimeListQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
 
+export type GetAnimeListBySearchQueryVariables = Exact<{
+  keyword: string;
+  pageNumber: number;
+  pageSize: number;
+}>;
+
+
+export type GetAnimeListBySearchQuery = { animeListBySearch: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
+
+export type AnimeListFragment = { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -76,17 +87,6 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
-export const AnimeCardFragmentDoc = new TypedDocumentString(`
-    fragment AnimeCard on Anime {
-  animeId
-  title {
-    titleNative
-    titleCn
-  }
-  coverImage
-  averageScore
-}
-    `, {"fragmentName":"AnimeCard"}) as unknown as TypedDocumentString<AnimeCardFragment, unknown>;
 export const MappingItemFragmentDoc = new TypedDocumentString(`
     fragment MappingItem on Mapping {
   platformKey {
@@ -99,6 +99,37 @@ export const MappingItemFragmentDoc = new TypedDocumentString(`
   normalizedPopularity
 }
     `, {"fragmentName":"MappingItem"}) as unknown as TypedDocumentString<MappingItemFragment, unknown>;
+export const AnimeCardFragmentDoc = new TypedDocumentString(`
+    fragment AnimeCard on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+}
+    `, {"fragmentName":"AnimeCard"}) as unknown as TypedDocumentString<AnimeCardFragment, unknown>;
+export const AnimeListFragmentDoc = new TypedDocumentString(`
+    fragment AnimeList on AnimePage {
+  content {
+    ...AnimeCard
+  }
+  pageInfo {
+    number
+    totalElements
+    totalPages
+  }
+}
+    fragment AnimeCard on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+}`, {"fragmentName":"AnimeList"}) as unknown as TypedDocumentString<AnimeListFragment, unknown>;
 export const GetHomeAnimeRowsDocument = new TypedDocumentString(`
     query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestYear: Int!) {
   seasonBest: animeList(year: $currentYear, season: $currentSeason, pageSize: 12) {
@@ -192,14 +223,7 @@ export const GetAnimeListDocument = new TypedDocumentString(`
     pageNumber: $pageNumber
     pageSize: $pageSize
   ) {
-    content {
-      ...AnimeCard
-    }
-    pageInfo {
-      number
-      totalElements
-      totalPages
-    }
+    ...AnimeList
   }
 }
     fragment AnimeCard on Anime {
@@ -210,4 +234,43 @@ export const GetAnimeListDocument = new TypedDocumentString(`
   }
   coverImage
   averageScore
+}
+fragment AnimeList on AnimePage {
+  content {
+    ...AnimeCard
+  }
+  pageInfo {
+    number
+    totalElements
+    totalPages
+  }
 }`) as unknown as TypedDocumentString<GetAnimeListQuery, GetAnimeListQueryVariables>;
+export const GetAnimeListBySearchDocument = new TypedDocumentString(`
+    query GetAnimeListBySearch($keyword: String!, $pageNumber: Int!, $pageSize: Int!) {
+  animeListBySearch(
+    keyword: $keyword
+    pageNumber: $pageNumber
+    pageSize: $pageSize
+  ) {
+    ...AnimeList
+  }
+}
+    fragment AnimeCard on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+}
+fragment AnimeList on AnimePage {
+  content {
+    ...AnimeCard
+  }
+  pageInfo {
+    number
+    totalElements
+    totalPages
+  }
+}`) as unknown as TypedDocumentString<GetAnimeListBySearchQuery, GetAnimeListBySearchQueryVariables>;

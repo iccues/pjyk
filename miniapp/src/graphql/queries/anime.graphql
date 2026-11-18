@@ -89,13 +89,23 @@ query GetAnimeList(
     pageNumber: $pageNumber
     pageSize: $pageSize
   ) {
-    content {
-      ...AnimeCard
-    }
-    pageInfo {
-      number
-      totalElements
-      totalPages
-    }
+    ...AnimeList
+  }
+}
+
+query GetAnimeListBySearch($keyword: String!, $pageNumber: Int!, $pageSize: Int!) {
+  animeListBySearch(keyword: $keyword, pageNumber: $pageNumber, pageSize: $pageSize) {
+    ...AnimeList
+  }
+}
+
+fragment AnimeList on AnimePage {
+  content {
+    ...AnimeCard
+  }
+  pageInfo {
+    number
+    totalElements
+    totalPages
   }
 }
