@@ -26,9 +26,9 @@ export type GetHomeAnimeRowsQueryVariables = Exact<{
 }>;
 
 
-export type GetHomeAnimeRowsQuery = { seasonBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, seasonPopular: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, yearlyBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, allTimeBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
+export type GetHomeAnimeRowsQuery = { seasonBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, seasonPopular: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, yearlyBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, allTimeBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
 
-export type AnimeCardFragment = { animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } };
+export type AnimeItemFragment = { animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } };
 
 export type GetAnimeDetailQueryVariables = Exact<{
   animeId: number;
@@ -45,7 +45,7 @@ export type GetSeasonAnimeQueryVariables = Exact<{
 }>;
 
 
-export type GetSeasonAnimeQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
+export type GetSeasonAnimeQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
 
 export type GetAnimeListQueryVariables = Exact<{
   year?: number | null | undefined;
@@ -56,7 +56,7 @@ export type GetAnimeListQueryVariables = Exact<{
 }>;
 
 
-export type GetAnimeListQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
+export type GetAnimeListQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
 
 export type GetAnimeListBySearchQueryVariables = Exact<{
   keyword: string;
@@ -65,9 +65,9 @@ export type GetAnimeListBySearchQueryVariables = Exact<{
 }>;
 
 
-export type GetAnimeListBySearchQuery = { animeListBySearch: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
+export type GetAnimeListBySearchQuery = { animeListBySearch: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } } };
 
-export type AnimeListFragment = { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } };
+export type AnimeListFragment = { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, startDate: string | null, popularity: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { number: number, totalElements: number, totalPages: number } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -99,8 +99,8 @@ export const MappingItemFragmentDoc = new TypedDocumentString(`
   normalizedPopularity
 }
     `, {"fragmentName":"MappingItem"}) as unknown as TypedDocumentString<MappingItemFragment, unknown>;
-export const AnimeCardFragmentDoc = new TypedDocumentString(`
-    fragment AnimeCard on Anime {
+export const AnimeItemFragmentDoc = new TypedDocumentString(`
+    fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -108,12 +108,14 @@ export const AnimeCardFragmentDoc = new TypedDocumentString(`
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }
-    `, {"fragmentName":"AnimeCard"}) as unknown as TypedDocumentString<AnimeCardFragment, unknown>;
+    `, {"fragmentName":"AnimeItem"}) as unknown as TypedDocumentString<AnimeItemFragment, unknown>;
 export const AnimeListFragmentDoc = new TypedDocumentString(`
     fragment AnimeList on AnimePage {
   content {
-    ...AnimeCard
+    ...AnimeItem
   }
   pageInfo {
     number
@@ -121,7 +123,7 @@ export const AnimeListFragmentDoc = new TypedDocumentString(`
     totalPages
   }
 }
-    fragment AnimeCard on Anime {
+    fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -129,12 +131,14 @@ export const AnimeListFragmentDoc = new TypedDocumentString(`
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }`, {"fragmentName":"AnimeList"}) as unknown as TypedDocumentString<AnimeListFragment, unknown>;
 export const GetHomeAnimeRowsDocument = new TypedDocumentString(`
     query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestYear: Int!) {
   seasonBest: animeList(year: $currentYear, season: $currentSeason, pageSize: 12) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
   seasonPopular: animeList(
@@ -144,21 +148,21 @@ export const GetHomeAnimeRowsDocument = new TypedDocumentString(`
     sortBy: POPULARITY
   ) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
   yearlyBest: animeList(year: $yearlyBestYear, pageSize: 12) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
   allTimeBest: animeList(pageSize: 12) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
 }
-    fragment AnimeCard on Anime {
+    fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -166,6 +170,8 @@ export const GetHomeAnimeRowsDocument = new TypedDocumentString(`
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }`) as unknown as TypedDocumentString<GetHomeAnimeRowsQuery, GetHomeAnimeRowsQueryVariables>;
 export const GetAnimeDetailDocument = new TypedDocumentString(`
     query GetAnimeDetail($animeId: ID!) {
@@ -201,11 +207,11 @@ export const GetSeasonAnimeDocument = new TypedDocumentString(`
     query GetSeasonAnime($year: Int!, $season: Season!) {
   animeList(year: $year, season: $season, pageSize: 13) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
 }
-    fragment AnimeCard on Anime {
+    fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -213,6 +219,8 @@ export const GetSeasonAnimeDocument = new TypedDocumentString(`
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }`) as unknown as TypedDocumentString<GetSeasonAnimeQuery, GetSeasonAnimeQueryVariables>;
 export const GetAnimeListDocument = new TypedDocumentString(`
     query GetAnimeList($year: Int, $season: Season, $sortBy: SortBy, $pageNumber: Int!, $pageSize: Int!) {
@@ -226,7 +234,7 @@ export const GetAnimeListDocument = new TypedDocumentString(`
     ...AnimeList
   }
 }
-    fragment AnimeCard on Anime {
+    fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -234,10 +242,12 @@ export const GetAnimeListDocument = new TypedDocumentString(`
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }
 fragment AnimeList on AnimePage {
   content {
-    ...AnimeCard
+    ...AnimeItem
   }
   pageInfo {
     number
@@ -255,7 +265,7 @@ export const GetAnimeListBySearchDocument = new TypedDocumentString(`
     ...AnimeList
   }
 }
-    fragment AnimeCard on Anime {
+    fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -263,10 +273,12 @@ export const GetAnimeListBySearchDocument = new TypedDocumentString(`
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }
 fragment AnimeList on AnimePage {
   content {
-    ...AnimeCard
+    ...AnimeItem
   }
   pageInfo {
     number

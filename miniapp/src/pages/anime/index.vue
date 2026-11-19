@@ -3,12 +3,12 @@ import Taro, { useLoad } from "@tarojs/taro";
 import { computed, ref, shallowRef } from "vue";
 
 import AnimeDetailSkeleton from "@/components/AnimeDetailSkeleton.vue";
-import AnimeListRow from "@/components/AnimeListRow.vue";
+import AnimeShelf from "@/components/AnimeShelf.vue";
 import PlatformScoreCard from "@/components/PlatformScoreCard.vue";
 import {
   GetAnimeDetailDocument,
   GetSeasonAnimeDocument,
-  type AnimeCardFragment,
+  type AnimeItemFragment,
   type GetAnimeDetailQuery,
 } from "@/graphql/generated/graphql";
 import { errorMessage, request } from "@/graphql/request";
@@ -44,7 +44,7 @@ const animeSeason = computed(() => {
   return seasonOfStartMonth(Number(match[1]), Number(match[2]));
 });
 
-const seasonAnimeList = shallowRef<AnimeCardFragment[]>();
+const seasonAnimeList = shallowRef<AnimeItemFragment[]>();
 const seasonLoading = ref(true);
 
 // 同季度按评分取前 12 部，排除当前动画
@@ -178,7 +178,7 @@ useLoad((options: { animeId?: string }) => {
     </view>
 
     <view v-if="animeSeason" class="mt-8">
-      <AnimeListRow
+      <AnimeShelf
         :title="`更多${formatSeason(animeSeason.year, animeSeason.season)}的动画`"
         :more-url="listPageUrl(animeSeason)"
         :anime-list="seasonAnimeList"

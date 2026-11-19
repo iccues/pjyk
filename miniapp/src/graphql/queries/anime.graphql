@@ -1,7 +1,7 @@
 query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestYear: Int!) {
   seasonBest: animeList(year: $currentYear, season: $currentSeason, pageSize: 12) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
   seasonPopular: animeList(
@@ -11,22 +11,22 @@ query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestY
     sortBy: POPULARITY
   ) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
   yearlyBest: animeList(year: $yearlyBestYear, pageSize: 12) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
   allTimeBest: animeList(pageSize: 12) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
 }
 
-fragment AnimeCard on Anime {
+fragment AnimeItem on Anime {
   animeId
   title {
     titleNative
@@ -34,6 +34,8 @@ fragment AnimeCard on Anime {
   }
   coverImage
   averageScore
+  startDate
+  popularity
 }
 
 query GetAnimeDetail($animeId: ID!) {
@@ -70,7 +72,7 @@ fragment MappingItem on Mapping {
 query GetSeasonAnime($year: Int!, $season: Season!) {
   animeList(year: $year, season: $season, pageSize: 13) {
     content {
-      ...AnimeCard
+      ...AnimeItem
     }
   }
 }
@@ -101,7 +103,7 @@ query GetAnimeListBySearch($keyword: String!, $pageNumber: Int!, $pageSize: Int!
 
 fragment AnimeList on AnimePage {
   content {
-    ...AnimeCard
+    ...AnimeItem
   }
   pageInfo {
     number

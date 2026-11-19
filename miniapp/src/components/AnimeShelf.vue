@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AnimeCardFragment } from "@/graphql/generated/graphql";
+import type { AnimeItemFragment } from "@/graphql/generated/graphql";
 import { openPage } from "@/utils/navigation";
 
 import AnimeCard from "./AnimeCard.vue";
@@ -8,7 +8,7 @@ import AnimeCardSkeleton from "./AnimeCardSkeleton.vue";
 const props = defineProps<{
   title: string;
   moreUrl: string;
-  animeList?: AnimeCardFragment[];
+  animeList?: AnimeItemFragment[];
   loading: boolean;
 }>();
 

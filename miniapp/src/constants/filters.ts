@@ -1,6 +1,8 @@
 import type { Season, SortBy } from "@/graphql/generated/graphql";
 import { SEASON_NAME_MAP, SEASONS } from "@/utils/season";
 
+export type ListLayout = "grid" | "list";
+
 export interface SelectOption<T> {
   label: string;
   value: T;

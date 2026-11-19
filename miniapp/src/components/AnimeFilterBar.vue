@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { SORT_BY_LABELS } from "@/constants/filters";
+import { SORT_BY_LABELS, type ListLayout } from "@/constants/filters";
 import type { ListFilters } from "@/utils/filters";
 import { formatInteger } from "@/utils/format";
 
 import SeasonPicker from "./SeasonPicker.vue";
 
 const filters = defineModel<ListFilters>("filters", { required: true });
+const layout = defineModel<ListLayout>("layout", { required: true });
 
 defineProps<{
   total: number;
@@ -15,6 +16,11 @@ defineProps<{
 const toggleSortBy = () => {
   const sortBy = filters.value.sortBy === "SCORE" ? "POPULARITY" : "SCORE";
   filters.value = { ...filters.value, sortBy };
+};
+
+// 在网格和列表之间切换
+const toggleLayout = () => {
+  layout.value = layout.value === "grid" ? "list" : "grid";
 };
 </script>
 
@@ -33,12 +39,22 @@ const toggleSortBy = () => {
       <view class="icon-[material-symbols--unfold-more-rounded] size-4 shrink-0" />
     </view>
 
-    <text
-      v-if="total > 0"
-      class="ml-auto shrink-0 text-[26px] whitespace-nowrap text-gray-500 tabular-nums"
-    >
-      共 {{ formatInteger(total) }} 部
-    </text>
+    <view class="ml-auto flex shrink-0 items-center gap-1.5">
+      <text v-if="total > 0" class="text-[26px] whitespace-nowrap text-gray-500 tabular-nums">
+        共 {{ formatInteger(total) }} 部
+      </text>
+
+      <!-- 显示当前布局的图标 -->
+      <view
+        class="flex size-7.5 items-center justify-center rounded-lg bg-gray-100 text-gray-900"
+        @tap="toggleLayout"
+      >
+        <view
+          class="size-4.5"
+          :class="layout === 'grid' ? 'icon-[lucide--layout-grid]' : 'icon-[lucide--layout-list]'"
+        />
+      </view>
+    </view>
   </view>
   <view class="h-11" />
 </template>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { AnimeCardFragment } from "@/graphql/generated/graphql";
+import type { AnimeItemFragment } from "@/graphql/generated/graphql";
 import { openPage } from "@/utils/navigation";
 
 const props = defineProps<{
-  anime: AnimeCardFragment;
+  anime: AnimeItemFragment;
 }>();
 
 const title = computed(() => props.anime.title.titleCn || props.anime.title.titleNative || "");

@@ -2,7 +2,7 @@
 import { useLoad } from "@tarojs/taro";
 import { computed, ref, shallowRef } from "vue";
 
-import AnimeListRow from "@/components/AnimeListRow.vue";
+import AnimeShelf from "@/components/AnimeShelf.vue";
 import { GetHomeAnimeRowsDocument, type GetHomeAnimeRowsQuery } from "@/graphql/generated/graphql";
 import { errorMessage, request } from "@/graphql/request";
 import { listPageUrl } from "@/utils/filters";
@@ -81,7 +81,7 @@ useLoad(() => {
   </view>
 
   <view v-else class="flex flex-col gap-8 pt-5 pb-8">
-    <AnimeListRow
+    <AnimeShelf
       v-for="row in rows"
       :key="row.key"
       :title="row.title"

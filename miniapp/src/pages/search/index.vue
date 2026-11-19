@@ -2,7 +2,7 @@
 import Taro, { useDidHide, useDidShow, useReachBottom } from "@tarojs/taro";
 import { ref, watch } from "vue";
 
-import AnimeGrid from "@/components/AnimeGrid.vue";
+import AnimeList from "@/components/AnimeList.vue";
 import SearchBox from "@/components/SearchBox.vue";
 import { usePagedAnimeList } from "@/composables/usePagedAnimeList";
 import { GetAnimeListBySearchDocument } from "@/graphql/generated/graphql";
@@ -92,7 +92,7 @@ useReachBottom(() => {
     <view v-if="total > 0" class="mb-3 text-[26px] text-gray-500">
       找到 {{ formatInteger(total) }} 部相关动画
     </view>
-    <AnimeGrid
+    <AnimeList
       :items="items"
       :total="total"
       :loading="loading"
