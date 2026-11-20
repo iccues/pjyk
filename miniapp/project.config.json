@@ -1,7 +1,7 @@
 {
   "miniprogramRoot": "./dist/weapp",
   "projectname": "pjyk-miniapp",
-  "appid": "touristappid",
+  "appid": "wx02d5e51070a8ac0a",
   "setting": {
     "urlCheck": true,
     "es6": false,
