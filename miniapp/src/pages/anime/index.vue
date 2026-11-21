@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Taro, { useLoad } from "@tarojs/taro";
+import Taro, { useLoad, useShareAppMessage } from "@tarojs/taro";
 import { computed, ref, shallowRef } from "vue";
 
 import AnimeDetailSkeleton from "@/components/AnimeDetailSkeleton.vue";
@@ -89,6 +89,11 @@ useLoad((options: { animeId?: string }) => {
     anime.value = null;
   }
 });
+
+useShareAppMessage(() => ({
+  title: displayTitle.value ? `${displayTitle.value} - 有希计划` : "有希计划",
+  path: `/pages/anime/index?animeId=${animeId.value}`,
+}));
 </script>
 
 <template>

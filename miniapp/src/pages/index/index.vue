@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useLoad } from "@tarojs/taro";
+import { useLoad, useShareAppMessage } from "@tarojs/taro";
 import { computed, ref, shallowRef } from "vue";
 
 import AnimeShelf from "@/components/AnimeShelf.vue";
@@ -66,6 +66,11 @@ const rows = computed(() => [
 useLoad(() => {
   load();
 });
+
+useShareAppMessage(() => ({
+  title: "有希计划 - 动画综合评分平台",
+  path: "/pages/index/index",
+}));
 </script>
 
 <template>

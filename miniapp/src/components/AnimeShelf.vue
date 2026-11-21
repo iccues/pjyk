@@ -22,7 +22,9 @@ const openMore = () => {
     <view class="px-5">
       <view class="inline-flex items-center gap-1" @tap="openMore">
         <text class="text-[34px] font-bold text-gray-900">{{ title }}</text>
-        <view class="icon-[material-symbols--chevron-right-rounded] size-6 shrink-0 text-gray-400" />
+        <view
+          class="icon-[material-symbols--chevron-right-rounded] size-6 shrink-0 text-gray-400"
+        />
       </view>
     </view>
 

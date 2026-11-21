@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Taro, { useReachBottom } from "@tarojs/taro";
-import { ref, watch } from "vue";
+import { watch } from "vue";
 
 import { usePagedAnimeList } from "@/composables/usePagedAnimeList";
 import type { ListLayout } from "@/constants/filters";
@@ -13,18 +13,8 @@ import AnimeList from "./AnimeList.vue";
 
 const PAGE_SIZE = 30;
 
-const props = withDefaults(
-  defineProps<{
-    initialFilters: ListFilters;
-    initialLayout?: ListLayout;
-  }>(),
-  { initialLayout: "grid" },
-);
-
-const emit = defineEmits<{ change: [filters: ListFilters] }>();
-
-const filters = ref<ListFilters>(props.initialFilters);
-const layout = ref<ListLayout>(props.initialLayout);
+const filters = defineModel<ListFilters>("filters", { required: true });
+const layout = defineModel<ListLayout>("layout", { required: true });
 
 const { items, total, loading, error, finished, reset, loadMore, retry } = usePagedAnimeList(
   async (pageNumber) => {
@@ -37,20 +27,16 @@ const { items, total, loading, error, finished, reset, loadMore, retry } = usePa
   },
 );
 
-// 切换筛选时回到顶部并重新加载
-const changeFilters = (next: ListFilters) => {
+// 筛选变化时回到顶部并重新加载
+watch(filters, () => {
   void Taro.pageScrollTo({ scrollTop: 0, duration: 0 });
-  filters.value = next;
   void reset();
-};
+});
 
-// 切换布局时回到顶部，不重新请求
-const changeLayout = (next: ListLayout) => {
+// 布局变化时回到顶部，不重新请求
+watch(layout, () => {
   void Taro.pageScrollTo({ scrollTop: 0, duration: 0 });
-  layout.value = next;
-};
-
-watch(filters, (value) => emit("change", value), { immediate: true });
+});
 
 void reset();
 
@@ -60,13 +46,7 @@ useReachBottom(() => {
 </script>
 
 <template>
-  <AnimeFilterBar
-    :filters="filters"
-    :layout="layout"
-    :total="total"
-    @update:filters="changeFilters"
-    @update:layout="changeLayout"
-  />
+  <AnimeFilterBar v-model:filters="filters" v-model:layout="layout" :total="total" />
 
   <view class="px-5 pt-4 pb-8">
     <AnimeList

@@ -1,3 +1,4 @@
+import type { ListLayout } from "@/constants/filters";
 import type { Season, SortBy } from "@/graphql/generated/graphql";
 
 import { formatSeason, SEASONS } from "./season";
@@ -24,15 +25,22 @@ export const parseListFilters = (options: Record<string, string | undefined>): L
 };
 
 /**
+ * 从页面参数解析布局，默认为网格
+ */
+export const parseListLayout = (options: Record<string, string | undefined>): ListLayout =>
+  options.layout === "list" ? "list" : "grid";
+
+/**
  * 列表页地址，默认值不写进参数
  */
-export const listPageUrl = (filters: Partial<ListFilters>): string => {
+export const listPageUrl = (filters: Partial<ListFilters>, layout?: ListLayout): string => {
   const params: string[] = [];
   if (filters.year != null) {
     params.push(`year=${filters.year}`);
     if (filters.season) params.push(`season=${filters.season}`);
   }
   if (filters.sortBy && filters.sortBy !== "SCORE") params.push(`sortBy=${filters.sortBy}`);
+  if (layout === "list") params.push("layout=list");
   return params.length > 0 ? `${LIST_PAGE}?${params.join("&")}` : LIST_PAGE;
 };
 

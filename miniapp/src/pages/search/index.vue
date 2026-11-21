@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import Taro, { useDidHide, useDidShow, useReachBottom } from "@tarojs/taro";
+import Taro, {
+  useDidHide,
+  useDidShow,
+  useLoad,
+  useReachBottom,
+  useShareAppMessage,
+} from "@tarojs/taro";
 import { ref, watch } from "vue";
 
 import AnimeList from "@/components/AnimeList.vue";
@@ -61,6 +67,14 @@ const searchNow = () => {
   focused.value = false;
 };
 
+// 从分享卡片进入时带有关键词
+useLoad((options: { keyword?: string }) => {
+  const value = (options.keyword ?? "").trim();
+  if (!value) return;
+  input.value = value;
+  search(value);
+});
+
 // 切到本页且没有关键词时弹出键盘
 useDidShow(() => {
   if (!keyword.value) focused.value = true;
@@ -73,6 +87,13 @@ useDidHide(() => {
 useReachBottom(() => {
   if (keyword.value) void loadMore();
 });
+
+useShareAppMessage(() => ({
+  title: keyword.value ? `${keyword.value} - 搜索结果 - 有希计划` : "有希计划 - 动画综合评分平台",
+  path: keyword.value
+    ? `/pages/search/index?keyword=${encodeURIComponent(keyword.value)}`
+    : "/pages/index/index",
+}));
 </script>
 
 <template>
