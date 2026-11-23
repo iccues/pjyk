@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ListLayout } from "@/constants/filters";
-import type { AnimeItemFragment } from "@/graphql/generated/graphql";
+import type { AnimeItemFragment, SortBy } from "@/graphql/generated/graphql";
 import { formatInteger } from "@/utils/format";
 
 import AnimeCard from "./AnimeCard.vue";
@@ -17,8 +17,9 @@ withDefaults(
     error?: string;
     emptyText?: string;
     layout?: ListLayout;
+    sortBy?: SortBy;
   }>(),
-  { emptyText: "暂无数据", layout: "grid" },
+  { emptyText: "暂无数据", layout: "grid", sortBy: "SCORE" },
 );
 
 const emit = defineEmits<{ retry: [] }>();
@@ -56,6 +57,7 @@ const emit = defineEmits<{ retry: [] }>();
         :key="anime.animeId"
         :anime="anime"
         :rank="index + 1"
+        :sort-by="sortBy"
       />
     </view>
 

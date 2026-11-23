@@ -56,6 +56,7 @@ useReachBottom(() => {
       :finished="finished"
       :error="error"
       :layout="layout"
+      :sort-by="filters.sortBy"
       @retry="retry"
     />
   </view>
