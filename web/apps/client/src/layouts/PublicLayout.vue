@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Search } from "@element-plus/icons-vue";
 import bilibiliIcon from "@pjyk-web/shared/assets/bilibili.svg";
 import githubIcon from "@pjyk-web/shared/assets/github.svg";
 import douyinIcon from "@pjyk-web/shared/assets/tiktok.svg";
@@ -26,7 +25,7 @@ import LinkButton from "@/components/LinkButton.vue";
 
         <!-- 搜索入口统一跳转到搜索页。 -->
         <LinkButton to="/search" class="size-10 justify-center rounded-[10px]" aria-label="搜索">
-          <Search class="size-5" />
+          <span class="icon-[material-symbols--search-rounded] size-6 shrink-0" />
         </LinkButton>
       </div>
     </header>

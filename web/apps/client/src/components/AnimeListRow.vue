@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowLeftBold, ArrowRightBold } from "@element-plus/icons-vue";
 import { useResizeObserver } from "@vueuse/core";
 import { ref } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
@@ -85,7 +84,7 @@ const arrowClass =
           aria-hidden="true"
           class="inline-flex shrink-0 text-gray-400 transition duration-200 group-hover:translate-x-0.5 group-hover:text-indigo-600"
         >
-          <ArrowRightBold class="size-4.5" />
+          <span class="icon-[material-symbols--chevron-right-rounded] size-8 shrink-0" />
         </span>
       </RouterLink>
     </h2>
@@ -98,7 +97,7 @@ const arrowClass =
         :class="arrowClass"
         aria-label="向左滚动"
       >
-        <ArrowLeftBold class="size-5" />
+        <span class="icon-[material-symbols--chevron-left-rounded] size-8 shrink-0" />
       </button>
       <button
         :disabled="!canScrollRight"
@@ -106,7 +105,7 @@ const arrowClass =
         :class="arrowClass"
         aria-label="向右滚动"
       >
-        <ArrowRightBold class="size-5" />
+        <span class="icon-[material-symbols--chevron-right-rounded] size-8 shrink-0" />
       </button>
     </div>
   </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { TopRight } from "@element-plus/icons-vue";
 import { getPlatformConfig } from "@pjyk-web/shared/config/platforms.ts";
 import { computed } from "vue";
 
@@ -36,13 +35,10 @@ const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
       >
         {{ platformConfig.name }}
       </span>
-      <!-- 通过父元素设置图标颜色，并加粗描边。 -->
       <span
         aria-hidden="true"
-        class="ml-auto inline-flex shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 [&_svg]:stroke-current [&_svg]:stroke-60"
-      >
-        <TopRight class="size-3.5" />
-      </span>
+        class="icon-[material-symbols--arrow-outward-rounded] ml-auto size-4.5 shrink-0 text-gray-400 transition-colors group-hover:text-gray-600"
+      />
     </div>
 
     <!-- 标准化评分 -->

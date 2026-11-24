@@ -10,7 +10,6 @@
     "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
-    "@element-plus/icons-vue": "catalog:",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@mdit/plugin-katex": "^0.25.2",
     "@pjyk-web/shared": "workspace:*",
@@ -28,6 +27,8 @@
   "devDependencies": {
     "@graphql-codegen/cli": "^7.4.6",
     "@graphql-codegen/client-preset": "^6.2.3",
+    "@iconify-json/material-symbols": "^1.2.101",
+    "@iconify/tailwind4": "^1.2.3",
     "@pjyk-web/tsconfig": "workspace:*",
     "@types/markdown-it": "^14.2.0",
     "@vitejs/plugin-vue": "catalog:",

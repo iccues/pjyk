@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Iconify 图标类 */
+@plugin "@iconify/tailwind4";
+
 @layer base {
   /* 固定浅色配色，避免透明画布受浏览器深色模式影响。 */
   :root {

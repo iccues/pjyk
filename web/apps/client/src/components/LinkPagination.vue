@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, DArrowLeft, DArrowRight } from "@element-plus/icons-vue";
 import { computed } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
@@ -67,7 +66,9 @@ const cellClass = "inline-flex size-9 items-center justify-center rounded-[10px]
           :class="cellClass"
           aria-label="第一页"
         >
-          <DArrowLeft class="size-4.5" />
+          <span
+            class="icon-[material-symbols--keyboard-double-arrow-left-rounded] size-5 shrink-0"
+          />
         </LinkButton>
 
         <LinkButton
@@ -76,7 +77,7 @@ const cellClass = "inline-flex size-9 items-center justify-center rounded-[10px]
           :class="cellClass"
           aria-label="上一页"
         >
-          <ArrowLeft class="size-4.5" />
+          <span class="icon-[material-symbols--chevron-left-rounded] size-5.5 shrink-0" />
         </LinkButton>
 
         <LinkButton
@@ -98,7 +99,7 @@ const cellClass = "inline-flex size-9 items-center justify-center rounded-[10px]
           :class="cellClass"
           aria-label="下一页"
         >
-          <ArrowRight class="size-4.5" />
+          <span class="icon-[material-symbols--chevron-right-rounded] size-5.5 shrink-0" />
         </LinkButton>
 
         <LinkButton
@@ -107,7 +108,9 @@ const cellClass = "inline-flex size-9 items-center justify-center rounded-[10px]
           :class="cellClass"
           aria-label="最后一页"
         >
-          <DArrowRight class="size-4.5" />
+          <span
+            class="icon-[material-symbols--keyboard-double-arrow-right-rounded] size-5 shrink-0"
+          />
         </LinkButton>
       </nav>
 
@@ -119,7 +122,7 @@ const cellClass = "inline-flex size-9 items-center justify-center rounded-[10px]
           :class="cellClass"
           aria-label="上一页"
         >
-          <ArrowLeft class="size-4.5" />
+          <span class="icon-[material-symbols--chevron-left-rounded] size-5.5 shrink-0" />
         </LinkButton>
 
         <template v-for="(item, index) in pageItems" :key="item ?? `ellipsis-${index}`">
@@ -143,7 +146,7 @@ const cellClass = "inline-flex size-9 items-center justify-center rounded-[10px]
           :class="cellClass"
           aria-label="下一页"
         >
-          <ArrowRight class="size-4.5" />
+          <span class="icon-[material-symbols--chevron-right-rounded] size-5.5 shrink-0" />
         </LinkButton>
       </nav>
     </template>
