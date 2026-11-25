@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 import type { AnimeItemFragment, SortBy } from "@/graphql/generated/graphql";
 import { formatWan } from "@/utils/format";
 import { openPage } from "@/utils/navigation";
+import { getDisplayTitle } from "@/utils/title";
 
 const props = defineProps<{
   anime: AnimeItemFragment;
@@ -11,7 +12,10 @@ const props = defineProps<{
   sortBy: SortBy;
 }>();
 
-const title = computed(() => props.anime.title.titleCn || props.anime.title.titleNative || "");
+const title = computed(() => getDisplayTitle(props.anime.title));
+
+// 封面是否加载失败
+const coverFailed = ref(false);
 
 const isPopularity = computed(() => props.sortBy === "POPULARITY");
 
@@ -64,12 +68,14 @@ const openDetail = () => {
       <view
         class="relative h-0 w-full overflow-hidden rounded-lg bg-gray-100 pt-[140%] shadow-[0_0_0_2px_rgba(16,24,40,0.1)]"
       >
+        <!-- 封面缺失或加载失败时只显示底色 -->
         <image
-          v-if="anime.coverImage"
+          v-if="anime.coverImage && !coverFailed"
           class="absolute inset-0 h-full w-full"
           :src="anime.coverImage"
           mode="aspectFill"
           :lazy-load="true"
+          @error="coverFailed = true"
         />
 
         <!-- 左上角排名角标 -->
