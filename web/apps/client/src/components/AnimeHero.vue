@@ -1,37 +1,30 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 import type { GetAnimeDetailQuery } from "@/graphql/generated/graphql";
+import { formatInteger } from "@/utils/formatUtils";
+import { getDisplayTitle, getSubTitles } from "@/utils/titleUtils";
 
 const props = defineProps<{
   anime: NonNullable<GetAnimeDetailQuery["anime"]>;
 }>();
 
-const displayTitle = computed(() => {
-  const t = props.anime.title;
-  return t.titleCn || t.titleNative || t.titleRomaji || t.titleEn || "";
-});
+const displayTitle = computed(() => getDisplayTitle(props.anime.title));
+const subTitles = computed(() => getSubTitles(props.anime.title));
 
-const subTitles = computed(() => {
-  const t = props.anime.title;
-  const arr: string[] = [];
-  if (t.titleCn && t.titleNative && t.titleNative !== t.titleCn) arr.push(t.titleNative);
-  if (t.titleRomaji) arr.push(t.titleRomaji);
-  if (t.titleEn) arr.push(t.titleEn);
-  return arr;
-});
-
-const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+// 封面是否加载失败
+const coverFailed = ref(false);
 </script>
 
 <template>
   <div class="container-detail flex flex-col items-center gap-8 py-10 sm:flex-row sm:items-start">
-    <!-- Cover Image -->
-    <div v-if="anime.coverImage" class="shrink-0">
+    <!-- 封面缺失或加载失败时不显示封面列。 -->
+    <div v-if="anime.coverImage && !coverFailed" class="shrink-0">
       <img
         :src="anime.coverImage"
         :alt="displayTitle"
         class="w-64 rounded-2xl object-cover shadow-lg sm:w-60"
+        @error="coverFailed = true"
       />
     </div>
 
@@ -46,7 +39,7 @@ const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
       <!-- Sub titles -->
       <div v-if="subTitles.length > 0" class="flex flex-col gap-1">
-        <p v-for="(t, i) in subTitles" :key="i" class="m-0 text-[14px] text-gray-500">
+        <p v-for="t in subTitles" :key="t" class="m-0 text-[14px] text-gray-500">
           {{ t }}
         </p>
       </div>
@@ -73,7 +66,7 @@ const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
         <div v-if="anime.popularity" class="flex flex-col items-center sm:items-start">
           <span class="text-[12px] font-bold tracking-wider text-gray-500 uppercase">人气值</span>
           <span class="text-[32px] leading-none font-black text-pink-500 tabular-nums">
-            {{ formater.format(anime.popularity) }}
+            {{ formatInteger(anime.popularity) }}
           </span>
         </div>
       </div>

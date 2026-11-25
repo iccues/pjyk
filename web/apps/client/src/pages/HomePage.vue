@@ -10,22 +10,12 @@ import {
   type GetAnimeListQueryVariables,
 } from "@/graphql/generated/graphql";
 import { filtersToQuery } from "@/utils/queryUtils";
+import { getSeasonByMonth } from "@/utils/seasonUtils";
 
-// 获取当前年份和季度
+// 当前年份和季度
 const now = new Date();
 const currentYear = now.getFullYear();
-const currentMonth = now.getMonth() + 1; // JavaScript 月份从0开始
-
-// 根据月份确定当前季度
-const getCurrentSeason = (): "WINTER" | "SPRING" | "SUMMER" | "FALL" => {
-  if (currentMonth >= 1 && currentMonth <= 3) return "WINTER";
-  if (currentMonth >= 4 && currentMonth <= 6) return "SPRING";
-  if (currentMonth >= 7 && currentMonth <= 9) return "SUMMER";
-  if (currentMonth >= 10 && currentMonth <= 12) return "FALL";
-  return "SPRING";
-};
-
-const currentSeason = getCurrentSeason();
+const currentSeason = getSeasonByMonth(now.getMonth() + 1);
 const yearlyBestYear = currentSeason === "WINTER" ? currentYear - 1 : currentYear;
 
 const createAnimeListLink = (filters: GetAnimeListQueryVariables = {}): RouteLocationRaw => ({

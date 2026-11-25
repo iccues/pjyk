@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 
 import type { AnimeCardFragment } from "@/graphql/generated/graphql";
+import { getDisplayTitle } from "@/utils/titleUtils";
 
 const props = defineProps<{
   anime: AnimeCardFragment;
 }>();
 
-const title = computed(() => props.anime.title.titleCn || props.anime.title.titleNative || "");
+const title = computed(() => getDisplayTitle(props.anime.title));
+
+// 封面是否加载失败
+const coverFailed = ref(false);
 </script>
 
 <template>
@@ -17,12 +21,14 @@ const title = computed(() => props.anime.title.titleCn || props.anime.title.titl
       <div
         class="relative aspect-[1/1.4] w-full overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-900/10 transition duration-200 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-gray-900/20"
       >
+        <!-- 封面缺失或加载失败时显示占位。 -->
         <img
-          v-if="anime.coverImage"
+          v-if="anime.coverImage && !coverFailed"
           class="block h-full w-full object-cover"
           :src="anime.coverImage"
           :alt="title || 'Anime Cover'"
           loading="lazy"
+          @error="coverFailed = true"
         />
         <div
           v-else

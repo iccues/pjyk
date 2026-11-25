@@ -36,7 +36,8 @@ useAnimeDetailHead(anime);
   </div>
 
   <template v-else>
-    <AnimeHero :anime="anime" />
+    <!-- 按动画 ID 重建组件。 -->
+    <AnimeHero :key="anime.animeId" :anime="anime" />
 
     <div v-if="anime.mappings.length > 0" class="container-detail pt-10">
       <h2 class="mb-4 text-lg font-semibold text-gray-800">各平台数据</h2>
