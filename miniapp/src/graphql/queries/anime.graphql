@@ -1,0 +1,113 @@
+query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestYear: Int!) {
+  seasonBest: animeList(year: $currentYear, season: $currentSeason, pageSize: 12) {
+    content {
+      ...AnimeItem
+    }
+  }
+  seasonPopular: animeList(
+    year: $currentYear
+    season: $currentSeason
+    pageSize: 12
+    sortBy: POPULARITY
+  ) {
+    content {
+      ...AnimeItem
+    }
+  }
+  yearlyBest: animeList(year: $yearlyBestYear, pageSize: 12) {
+    content {
+      ...AnimeItem
+    }
+  }
+  allTimeBest: animeList(pageSize: 12) {
+    content {
+      ...AnimeItem
+    }
+  }
+}
+
+fragment AnimeItem on Anime {
+  animeId
+  title {
+    titleNative
+    titleCn
+  }
+  coverImage
+  averageScore
+  startDate
+  popularity
+}
+
+query GetAnimeDetail($animeId: ID!) {
+  anime(animeId: $animeId) {
+    animeId
+    coverImage
+    startDate
+    averageScore
+    popularity
+    title {
+      titleNative
+      titleRomaji
+      titleEn
+      titleCn
+    }
+    mappings {
+      mappingId
+      ...MappingItem
+    }
+  }
+}
+
+fragment MappingItem on Mapping {
+  platformKey {
+    platform
+    platformId
+  }
+  rawScore
+  normalizedScore
+  rawPopularity
+  normalizedPopularity
+}
+
+query GetSeasonAnime($year: Int!, $season: Season!) {
+  animeList(year: $year, season: $season, pageSize: 13) {
+    content {
+      ...AnimeItem
+    }
+  }
+}
+
+query GetAnimeList(
+  $year: Int
+  $season: Season
+  $sortBy: SortBy
+  $pageNumber: Int!
+  $pageSize: Int!
+) {
+  animeList(
+    year: $year
+    season: $season
+    sortBy: $sortBy
+    pageNumber: $pageNumber
+    pageSize: $pageSize
+  ) {
+    ...AnimeList
+  }
+}
+
+query GetAnimeListBySearch($keyword: String!, $pageNumber: Int!, $pageSize: Int!) {
+  animeListBySearch(keyword: $keyword, pageNumber: $pageNumber, pageSize: $pageSize) {
+    ...AnimeList
+  }
+}
+
+fragment AnimeList on AnimePage {
+  content {
+    ...AnimeItem
+  }
+  pageInfo {
+    number
+    totalElements
+    totalPages
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "miniprogramRoot": "./dist/tt",
+  "projectname": "pjyk-miniapp",
+  "appid": "ttd524a3994b5ae80b01",
+  "setting": {
+    "es6": false,
+    "postcss": false,
+    "minified": false
+  },
+  "compileType": "miniprogram"
+}

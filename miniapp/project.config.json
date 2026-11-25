@@ -1,0 +1,14 @@
+{
+  "miniprogramRoot": "./dist/weapp",
+  "projectname": "pjyk-miniapp",
+  "appid": "wx02d5e51070a8ac0a",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "compileHotReLoad": false,
+    "postcss": false,
+    "minified": false
+  },
+  "compileType": "miniprogram"
+}

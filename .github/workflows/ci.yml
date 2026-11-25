@@ -60,3 +60,37 @@ jobs:
           git diff --exit-code -- apps/client/src/graphql/generated
       - name: 类型检查与构建
         run: pnpm -r build
+
+  miniapp:
+    name: 小程序检查与构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: miniapp
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: miniapp/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: miniapp/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: 格式检查
+        run: pnpm fmt:check
+      - name: Lint
+        run: pnpm lint
+      # 失败说明后端 schema 或小程序查询改了但没重新生成，在 miniapp 下运行 pnpm codegen
+      - name: 检查 GraphQL 生成代码是否最新
+        run: |
+          pnpm codegen
+          git diff --exit-code -- src/graphql/generated
+      - name: 类型检查
+        run: pnpm type-check
+      - name: 构建微信小程序
+        run: pnpm build:weapp
+      - name: 构建抖音小程序
+        run: pnpm build:tt

@@ -1,0 +1,73 @@
+{
+  "name": "pjyk-miniapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "author": "",
+  "scripts": {
+    "build:weapp": "taro build --type weapp",
+    "dev:weapp": "pnpm build:weapp --watch",
+    "build:tt": "taro build --type tt",
+    "dev:tt": "pnpm build:tt --watch",
+    "type-check": "vue-tsc",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.24.4",
+    "@tarojs/components": "4.3.0",
+    "@tarojs/helper": "4.3.0",
+    "@tarojs/plugin-framework-vue3": "4.3.0",
+    "@tarojs/plugin-platform-tt": "4.3.0",
+    "@tarojs/plugin-platform-weapp": "4.3.0",
+    "@tarojs/runtime": "4.3.0",
+    "@tarojs/shared": "4.3.0",
+    "@tarojs/taro": "4.3.0",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.4",
+    "@babel/plugin-transform-class-properties": "7.25.9",
+    "@graphql-codegen/cli": "^7.4.6",
+    "@graphql-codegen/client-preset": "^6.2.3",
+    "@graphql-typed-document-node/core": "^3.2.0",
+    "@iconify-json/lucide": "^1.2.156",
+    "@iconify-json/material-symbols": "^1.2.101",
+    "@iconify/tailwind4": "^1.2.3",
+    "@tailwindcss/postcss": "^4.1.7",
+    "@tarojs/cli": "4.3.0",
+    "@tarojs/taro-loader": "4.3.0",
+    "@tarojs/webpack5-runner": "4.3.0",
+    "@types/node": "^24.19.2",
+    "@vue/babel-plugin-jsx": "^1.2.2",
+    "@vue/compiler-sfc": "^3.5.44",
+    "babel-preset-taro": "4.3.0",
+    "css-loader": "^7.1.1",
+    "graphql": "^16.15.0",
+    "oxfmt": "^0.74.0",
+    "oxlint": "^1.89.0",
+    "postcss": "^8.5.6",
+    "style-loader": "^3.3.4",
+    "tailwindcss": "^4.1.7",
+    "typescript": "~6.0.3",
+    "vue-loader": "^17.4.2",
+    "vue-tsc": "^3.3.14",
+    "weapp-tailwindcss": "^4.1.7",
+    "webpack": "5.91.0"
+  },
+  "browserslist": [
+    "last 3 versions",
+    "Android >= 4.1",
+    "ios >= 8"
+  ],
+  "packageManager": "pnpm@11.0.9+sha512.34ce82e6780233cf9cad8685029a8f81d2e06196c5a9bad98879f7424940c6817c4e4524fb7d38b8553ceed48b9758b8ebaf1abd3600c232c4c8cf7366086f38",
+  "templateInfo": {
+    "name": "default",
+    "typescript": true,
+    "css": "None",
+    "framework": "Vue3"
+  }
+}
