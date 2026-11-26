@@ -14,6 +14,11 @@ const animeUrl = computed(() =>
   platformConfig.value.getAnimeUrl?.(props.mapping.platformKey.platformId),
 );
 
+// 按平台精度格式化原始评分
+const rawScoreText = computed(() =>
+  props.mapping.rawScore?.toFixed(platformConfig.value.scoreDigits ?? 1),
+);
+
 // 有平台链接时作为外链的属性
 const linkAttrs = computed(() =>
   animeUrl.value ? { href: animeUrl.value, target: "_blank", rel: "noopener noreferrer" } : {},
@@ -59,8 +64,13 @@ const linkAttrs = computed(() =>
     <dl class="flex flex-wrap gap-x-6 gap-y-2 empty:hidden">
       <div v-if="mapping.rawScore != null" class="flex flex-col gap-0.5">
         <dt class="text-[12px] text-gray-500">原始评分</dt>
-        <dd class="text-[14px] font-semibold text-indigo-600 tabular-nums">
-          {{ mapping.rawScore.toFixed(1) }}
+        <dd
+          class="flex items-baseline gap-0.5 text-[14px] font-semibold text-indigo-600 tabular-nums"
+        >
+          {{ rawScoreText }}
+          <span v-if="platformConfig.scoreMax" class="text-[12px] font-medium text-gray-400">
+            /{{ platformConfig.scoreMax }}
+          </span>
         </dd>
       </div>
       <div v-if="mapping.rawPopularity != null" class="flex flex-col gap-0.5">
