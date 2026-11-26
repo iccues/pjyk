@@ -4,6 +4,7 @@ import com.yukiani.server.generated.types.Season;
 import com.yukiani.server.generated.types.SortBy;
 import com.yukiani.server.generated.types.Anime;
 import com.yukiani.server.generated.types.AnimePage;
+import com.yukiani.server.exception.ResourceNotFoundException;
 import com.yukiani.server.service.AnimeQueryService;
 import jakarta.annotation.Resource;
 import org.springframework.data.domain.Page;
@@ -79,13 +80,28 @@ public class AnimeQueryResolver {
      * 查询单个已审核动画。
      *
      * @param animeId 待查询动画的 animeId，不可为空
-     * @return GraphQL 动画详情；不存在或未审核通过时返回 {@code null}
+     * @return GraphQL 动画详情
+     * @throws ResourceNotFoundException animeId 不是整数、动画不存在或未审核通过
      */
     @QueryMapping
     public Anime anime(
-            @Argument Long animeId
+            @Argument String animeId
     ) {
-        var anime = animeQueryService.getAnimeById(animeId);
+        var anime = animeQueryService.getAnimeById(parseAnimeId(animeId));
+        if (anime == null) {
+            throw new ResourceNotFoundException("Anime", animeId);
+        }
         return graphQLTypeMapper.toGraphQLAnime(anime);
+    }
+
+    /**
+     * 将 animeId 解析为整数，无法解析时按动画不存在处理。
+     */
+    private static long parseAnimeId(String animeId) {
+        try {
+            return Long.parseLong(animeId);
+        } catch (NumberFormatException e) {
+            throw new ResourceNotFoundException("Anime", animeId);
+        }
     }
 }
