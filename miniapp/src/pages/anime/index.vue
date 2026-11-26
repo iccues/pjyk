@@ -4,6 +4,8 @@ import { computed, ref, shallowRef } from "vue";
 
 import AnimeDetailSkeleton from "@/components/AnimeDetailSkeleton.vue";
 import AnimeShelf from "@/components/AnimeShelf.vue";
+import ErrorState from "@/components/ErrorState.vue";
+import NotFoundState from "@/components/NotFoundState.vue";
 import PlatformScoreCard from "@/components/PlatformScoreCard.vue";
 import {
   GetAnimeDetailDocument,
@@ -11,7 +13,7 @@ import {
   type AnimeItemFragment,
   type GetAnimeDetailQuery,
 } from "@/graphql/generated/graphql";
-import { errorMessage, request } from "@/graphql/request";
+import { request, requestErrorKind } from "@/graphql/request";
 import { listPageUrl } from "@/utils/filters";
 import { formatInteger } from "@/utils/format";
 import { formatSeason, seasonOfStartMonth } from "@/utils/season";
@@ -20,7 +22,7 @@ import { getDisplayTitle, getSubTitles } from "@/utils/title";
 const animeId = ref("");
 // 请求返回前为 undefined，未找到时为 null
 const anime = shallowRef<GetAnimeDetailQuery["anime"]>();
-const error = ref<string>();
+const error = shallowRef<unknown>();
 
 const displayTitle = computed(() => (anime.value ? getDisplayTitle(anime.value.title) : ""));
 const subTitles = computed(() => (anime.value ? getSubTitles(anime.value.title) : []));
@@ -45,7 +47,7 @@ const loadSeasonAnime = async () => {
   try {
     const data = await request(GetSeasonAnimeDocument, animeSeason.value);
     seasonAnimeList.value = data.animeList.content
-      .filter((item) => String(item.animeId) !== animeId.value)
+      .filter((item) => item.animeId !== animeId.value)
       .slice(0, 12);
   } catch {
     seasonAnimeList.value = [];
@@ -57,11 +59,16 @@ const loadSeasonAnime = async () => {
 const load = async () => {
   error.value = undefined;
   try {
-    const data = await request(GetAnimeDetailDocument, { animeId: Number(animeId.value) });
+    const data = await request(GetAnimeDetailDocument, { animeId: animeId.value });
     anime.value = data.anime;
     if (displayTitle.value) void Taro.setNavigationBarTitle({ title: displayTitle.value });
   } catch (e) {
-    error.value = errorMessage(e);
+    // 资源不存在时按未找到处理
+    if (requestErrorKind(e) === "notFound") {
+      anime.value = null;
+    } else {
+      error.value = e;
+    }
     return;
   }
   void loadSeasonAnime();
@@ -75,12 +82,7 @@ const previewCover = () => {
 
 useLoad((options: { animeId?: string }) => {
   animeId.value = options.animeId ?? "";
-  // 非数字 id 直接显示未找到
-  if (/^\d+$/.test(animeId.value)) {
-    load();
-  } else {
-    anime.value = null;
-  }
+  load();
 });
 
 useShareAppMessage(() => ({
@@ -90,17 +92,9 @@ useShareAppMessage(() => ({
 </script>
 
 <template>
-  <view v-if="anime === null" class="px-5 pt-20 text-center text-[30px] text-gray-500">
-    未找到该动画
-  </view>
+  <ErrorState v-if="error && !anime" :error="error" @retry="load" />
 
-  <view
-    v-else-if="error && !anime"
-    class="px-5 pt-20 text-center text-[30px] text-red-600"
-    @tap="load"
-  >
-    {{ error }}，点击重试
-  </view>
+  <NotFoundState v-else-if="anime === null" />
 
   <AnimeDetailSkeleton v-else-if="!anime" />
 

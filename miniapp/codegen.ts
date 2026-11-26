@@ -16,7 +16,7 @@ const config: CodegenConfig = {
         useTypeImports: true,
         enumsAsTypes: true,
         scalars: {
-          ID: "number",
+          ID: "string",
         },
       },
       plugins: [],

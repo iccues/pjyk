@@ -3,8 +3,9 @@ import { useLoad, useShareAppMessage } from "@tarojs/taro";
 import { computed, ref, shallowRef } from "vue";
 
 import AnimeShelf from "@/components/AnimeShelf.vue";
+import ErrorState from "@/components/ErrorState.vue";
 import { GetHomeAnimeRowsDocument, type GetHomeAnimeRowsQuery } from "@/graphql/generated/graphql";
-import { errorMessage, request } from "@/graphql/request";
+import { request } from "@/graphql/request";
 import { listPageUrl } from "@/utils/filters";
 import { formatSeason, seasonOfMonth } from "@/utils/season";
 
@@ -18,7 +19,7 @@ const seasonName = formatSeason(currentYear, currentSeason);
 
 const data = shallowRef<GetHomeAnimeRowsQuery>();
 const loading = ref(true);
-const error = ref<string>();
+const error = shallowRef<unknown>();
 
 const load = async () => {
   loading.value = true;
@@ -30,7 +31,7 @@ const load = async () => {
       yearlyBestYear,
     });
   } catch (e) {
-    error.value = errorMessage(e);
+    error.value = e;
   } finally {
     loading.value = false;
   }
@@ -81,9 +82,8 @@ useShareAppMessage(() => ({
     </view>
   </view>
 
-  <view v-if="error && !data" class="px-5 py-10 text-center text-[30px] text-red-600" @tap="load">
-    {{ error }}，点击重试
-  </view>
+  <!-- 重试时显示各行骨架屏。 -->
+  <ErrorState v-if="error && !data" :error="error" @retry="load" />
 
   <view v-else class="flex flex-col gap-8 pt-5 pb-8">
     <AnimeShelf
