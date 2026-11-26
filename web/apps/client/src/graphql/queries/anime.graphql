@@ -26,6 +26,14 @@ query GetHomeAnimeRows($currentYear: Int!, $currentSeason: Season!, $yearlyBestY
   }
 }
 
+query GetSeasonAnime($year: Int!, $season: Season!) {
+  animeList(year: $year, season: $season, pageSize: 13) {
+    content {
+      ...AnimeCard
+    }
+  }
+}
+
 query GetAnimeList($year: Int, $season: Season, $pageNumber: Int, $pageSize: Int, $sortBy: SortBy) {
   animeList(
     year: $year

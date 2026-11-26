@@ -68,7 +68,7 @@ const arrowClass =
 
 <template>
   <div class="container-page mb-5 flex items-center justify-between gap-3">
-    <h2 class="m-0 min-w-0 text-[22px] font-bold text-gray-900">
+    <h2 class="m-0 min-w-0 text-[20px] font-bold text-gray-900">
       <RouterLink
         :to="moreLink"
         class="group -m-1 inline-flex items-center gap-1.5 rounded p-1 text-gray-900 no-underline transition-colors hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"

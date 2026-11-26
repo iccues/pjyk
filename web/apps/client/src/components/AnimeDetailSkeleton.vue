@@ -30,7 +30,7 @@
     </div>
 
     <div class="mt-20">
-      <div class="mb-4 h-7 w-32 rounded-full bg-gray-200"></div>
+      <div class="mb-5 h-7.5 w-32 rounded-full bg-gray-200"></div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div
           v-for="index in 3"
