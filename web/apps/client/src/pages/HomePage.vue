@@ -3,6 +3,7 @@ import { useQuery } from "@urql/vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import AnimeListRow from "@/components/AnimeListRow.vue";
+import ErrorState from "@/components/ErrorState.vue";
 import HomeHero from "@/components/HomeHero.vue";
 import { SEASON_NAME_MAP } from "@/constants/ui-options";
 import {
@@ -32,7 +33,7 @@ const seasonPopularLink = createAnimeListLink({
 const yearlyBestLink = createAnimeListLink({ year: yearlyBestYear });
 const allTimeBestLink = createAnimeListLink();
 
-const { data, fetching, error } = useQuery({
+const { data, fetching, error, executeQuery } = useQuery({
   query: GetHomeAnimeRowsDocument,
   variables: {
     currentYear,
@@ -40,13 +41,17 @@ const { data, fetching, error } = useQuery({
     yearlyBestYear,
   },
 });
+
+// 跳过缓存重新请求
+const retry = () => executeQuery({ requestPolicy: "network-only" });
 </script>
 
 <template>
   <HomeHero />
 
   <div class="space-y-16 pt-6">
-    <div v-if="error" class="py-10 text-center text-base text-red-600">{{ error }}</div>
+    <!-- 重试时显示各行骨架屏。 -->
+    <ErrorState v-if="error && !fetching" :error="error" @retry="retry" />
 
     <template v-else>
       <!-- 本季最佳 -->

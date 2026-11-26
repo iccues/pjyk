@@ -8,16 +8,24 @@ export interface SeoOptions {
   description: MaybeComputed<string>;
   url?: MaybeComputed<string>;
   keywords?: MaybeComputed<string>;
+  /** 禁止搜索引擎收录 */
+  noindex?: boolean;
 }
 
 /**
  * 生成通用的 SEO head 配置对象，包含 meta description/keywords、
- * Open Graph、Twitter Card 以及 canonical link（url 可选）。
+ * Open Graph、Twitter Card、canonical link（url 可选）以及 robots（noindex 可选）。
  *
  * 可直接传入 useHead()：
  *   useHead(buildSeoHead({ title, description, url, keywords }))
  */
-export function buildSeoHead({ title, description, url, keywords }: SeoOptions): UseHeadInput {
+export function buildSeoHead({
+  title,
+  description,
+  url,
+  keywords,
+  noindex,
+}: SeoOptions): UseHeadInput {
   const meta = [
     { key: "description", name: "description", content: description },
     // Open Graph
@@ -34,6 +42,10 @@ export function buildSeoHead({ title, description, url, keywords }: SeoOptions):
       name: "keywords",
       content: keywords,
     });
+  }
+
+  if (noindex) {
+    meta.push({ key: "robots", name: "robots", content: "noindex" });
   }
 
   if (url !== undefined) {

@@ -7,21 +7,31 @@ import AnimeDetailSkeleton from "@/components/AnimeDetailSkeleton.vue";
 import AnimeHero from "@/components/AnimeHero.vue";
 import AnimeListRow from "@/components/AnimeListRow.vue";
 import AnimePlatformCard from "@/components/AnimePlatformCard.vue";
+import ErrorState from "@/components/ErrorState.vue";
 import { useAnimeDetailHead } from "@/composables/useAnimeDetailHead";
 import { SEASON_NAME_MAP } from "@/constants/ui-options";
 import { GetAnimeDetailDocument, GetSeasonAnimeDocument } from "@/graphql/generated/graphql";
+import NotFoundPage from "@/pages/NotFoundPage.vue";
 import { filtersToQuery } from "@/utils/queryUtils";
 import { getSeasonByStartMonth } from "@/utils/seasonUtils";
 
 const route = useRoute();
-const animeId = computed(() => Number(route.params.animeId));
+const animeId = computed(() => String(route.params.animeId));
 
-const { data, fetching, error } = useQuery({
+const { data, fetching, error, executeQuery } = useQuery({
   query: GetAnimeDetailDocument,
   variables: computed(() => ({ animeId: animeId.value })),
 });
 
 const anime = computed(() => data.value?.anime);
+
+// 跳过缓存重新请求
+const retry = () => executeQuery({ requestPolicy: "network-only" });
+
+// 资源不存在的错误按未找到处理
+const isNotFound = computed(
+  () => !!error.value?.graphQLErrors.some((e) => e.extensions?.classification === "NOT_FOUND"),
+);
 
 // 开播日期所在的年份和季度
 const animeSeason = computed(() => {
@@ -56,12 +66,8 @@ useAnimeDetailHead(anime);
   <div v-if="fetching" class="container-detail pt-10">
     <AnimeDetailSkeleton />
   </div>
-  <div v-else-if="error" class="container-detail py-20 text-center text-red-500">
-    {{ error.message }}
-  </div>
-  <div v-else-if="!anime" class="container-detail py-20 text-center text-gray-500">
-    未找到该动画
-  </div>
+  <ErrorState v-else-if="error && !isNotFound" :error="error" @retry="retry" />
+  <NotFoundPage v-else-if="!anime" />
 
   <template v-else>
     <!-- 按动画 ID 重建组件。 -->

@@ -6,6 +6,7 @@ import type { AnimeListFragment } from "@/graphql/generated/graphql";
 
 import AnimeCard from "./AnimeCard.vue";
 import AnimeCardSkeleton from "./AnimeCardSkeleton.vue";
+import ErrorState from "./ErrorState.vue";
 import LinkPagination from "./LinkPagination.vue";
 
 const props = defineProps<{
@@ -15,6 +16,8 @@ const props = defineProps<{
   pageLink: (pageNumber: number) => RouteLocationRaw;
 }>();
 
+defineEmits<{ retry: [] }>();
+
 const skeletonCount = 6;
 
 const gridClass =
@@ -22,12 +25,13 @@ const gridClass =
 </script>
 
 <template>
-  <div v-if="error" class="py-10 text-center text-base text-red-600">{{ error }}</div>
-  <div v-else-if="fetching">
+  <!-- 加载和重试时显示骨架屏。 -->
+  <div v-if="fetching">
     <div :class="gridClass">
       <AnimeCardSkeleton v-for="index in skeletonCount" :key="index" />
     </div>
   </div>
+  <ErrorState v-else-if="error" :error="error" @retry="$emit('retry')" />
   <div v-else-if="animeList && animeList.content.length > 0">
     <div :class="gridClass">
       <AnimeCard v-for="anime in animeList.content" :key="anime.animeId" :anime="anime" />

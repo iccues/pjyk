@@ -26,7 +26,7 @@ export type GetHomeAnimeRowsQueryVariables = Exact<{
 }>;
 
 
-export type GetHomeAnimeRowsQuery = { seasonBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, seasonPopular: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, yearlyBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, allTimeBest: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
+export type GetHomeAnimeRowsQuery = { seasonBest: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, seasonPopular: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, yearlyBest: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> }, allTimeBest: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
 
 export type GetSeasonAnimeQueryVariables = Exact<{
   year: number;
@@ -34,7 +34,7 @@ export type GetSeasonAnimeQueryVariables = Exact<{
 }>;
 
 
-export type GetSeasonAnimeQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
+export type GetSeasonAnimeQuery = { animeList: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }> } };
 
 export type GetAnimeListQueryVariables = Exact<{
   year?: number | null | undefined;
@@ -45,7 +45,7 @@ export type GetAnimeListQueryVariables = Exact<{
 }>;
 
 
-export type GetAnimeListQuery = { animeList: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { size: number, number: number, totalElements: number, totalPages: number } } };
+export type GetAnimeListQuery = { animeList: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { size: number, number: number, totalElements: number, totalPages: number } } };
 
 export type GetAnimeListBySearchQueryVariables = Exact<{
   keyword?: string | null | undefined;
@@ -54,18 +54,18 @@ export type GetAnimeListBySearchQueryVariables = Exact<{
 }>;
 
 
-export type GetAnimeListBySearchQuery = { animeListBySearch: { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { size: number, number: number, totalElements: number, totalPages: number } } };
+export type GetAnimeListBySearchQuery = { animeListBySearch: { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { size: number, number: number, totalElements: number, totalPages: number } } };
 
-export type AnimeListFragment = { content: Array<{ animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { size: number, number: number, totalElements: number, totalPages: number } };
+export type AnimeListFragment = { content: Array<{ animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } }>, pageInfo: { size: number, number: number, totalElements: number, totalPages: number } };
 
-export type AnimeCardFragment = { animeId: number, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } };
+export type AnimeCardFragment = { animeId: string, coverImage: string | null, averageScore: number | null, title: { titleNative: string | null, titleCn: string | null } };
 
 export type GetAnimeDetailQueryVariables = Exact<{
-  animeId: number;
+  animeId: string;
 }>;
 
 
-export type GetAnimeDetailQuery = { anime: { animeId: number, coverImage: string | null, startDate: string | null, averageScore: number | null, popularity: number | null, title: { titleNative: string | null, titleRomaji: string | null, titleEn: string | null, titleCn: string | null }, mappings: Array<{ mappingId: number, rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } }> } | null };
+export type GetAnimeDetailQuery = { anime: { animeId: string, coverImage: string | null, startDate: string | null, averageScore: number | null, popularity: number | null, title: { titleNative: string | null, titleRomaji: string | null, titleEn: string | null, titleCn: string | null }, mappings: Array<{ mappingId: string, rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } }> } | null };
 
 export type MappingItemFragment = { rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } };
 
