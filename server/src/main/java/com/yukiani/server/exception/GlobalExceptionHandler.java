@@ -67,6 +67,16 @@ public class GlobalExceptionHandler {
                 .build();
     }
 
+    @GraphQlExceptionHandler(ResourceNotFoundException.class)
+    public GraphQLError handleGraphQlResourceNotFoundException(
+            ResourceNotFoundException ex, DataFetchingEnvironment env) {
+        log.debug("GraphQL resource not found: {}", ex.getMessage());
+        return GraphqlErrorBuilder.newError(env)
+                .errorType(ErrorType.NOT_FOUND)
+                .message(ex.getMessage())
+                .build();
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Response<Void>> handleException(Exception ex) {
         log.error("Unexpected error: {}", ex.getMessage());

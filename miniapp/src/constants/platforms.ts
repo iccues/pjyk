@@ -4,25 +4,35 @@ import myAnimeListLogo from "@/assets/platforms/myanimelist.png";
 import type { Platform } from "@/graphql/generated/graphql";
 
 /**
- * 平台名称与图标
+ * 平台名称、图标与原始评分格式
  */
 export interface PlatformConfig {
   name: string;
   logo?: string;
+  /** 原始评分的满分 */
+  scoreMax?: number;
+  /** 原始评分显示的小数位数 */
+  scoreDigits?: number;
 }
 
 const platformConfigs: Record<Platform, PlatformConfig> = {
   AniList: {
     name: "AniList",
     logo: anilistLogo,
+    scoreMax: 100,
+    scoreDigits: 0,
   },
   Bangumi: {
     name: "Bangumi",
     logo: bangumiLogo,
+    scoreMax: 10,
+    scoreDigits: 1,
   },
   MyAnimeList: {
     name: "MyAnimeList",
     logo: myAnimeListLogo,
+    scoreMax: 10,
+    scoreDigits: 2,
   },
 };
 

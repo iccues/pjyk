@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Search } from "@element-plus/icons-vue";
 import bilibiliIcon from "@pjyk-web/shared/assets/bilibili.svg";
 import githubIcon from "@pjyk-web/shared/assets/github.svg";
 import douyinIcon from "@pjyk-web/shared/assets/tiktok.svg";
@@ -26,7 +25,7 @@ import LinkButton from "@/components/LinkButton.vue";
 
         <!-- 搜索入口统一跳转到搜索页。 -->
         <LinkButton to="/search" class="size-10 justify-center rounded-[10px]" aria-label="搜索">
-          <Search class="size-5" />
+          <span class="icon-[material-symbols--search-rounded] size-6 shrink-0" />
         </LinkButton>
       </div>
     </header>
@@ -54,7 +53,7 @@ import LinkButton from "@/components/LinkButton.vue";
           class="opacity-60 transition-opacity hover:opacity-100"
           aria-label="GitHub"
         >
-          <img :src="githubIcon" class="size-5" />
+          <img :src="githubIcon" alt="" class="size-5" />
         </a>
         <a
           href="https://space.bilibili.com/3747563725393689"
@@ -63,7 +62,7 @@ import LinkButton from "@/components/LinkButton.vue";
           class="opacity-60 transition-opacity hover:opacity-100"
           aria-label="Bilibili"
         >
-          <img :src="bilibiliIcon" class="size-5" />
+          <img :src="bilibiliIcon" alt="" class="size-5" />
         </a>
         <a
           href="https://www.xiaohongshu.com/user/profile/6ac6868f0000000013023400"
@@ -72,7 +71,7 @@ import LinkButton from "@/components/LinkButton.vue";
           class="opacity-60 transition-opacity hover:opacity-100"
           aria-label="小红书"
         >
-          <img :src="xiaohongshuIcon" class="-my-3 size-11" />
+          <img :src="xiaohongshuIcon" alt="" class="-my-3 size-11" />
         </a>
         <a
           href="https://www.douyin.com/user/MS4wLjABAAAA7lzAJd6IKK5-szycGau99i-X_cP-XnWreqsAiMHuzEurGW7u5fiwPDtRP7DEaRVu"
@@ -81,7 +80,7 @@ import LinkButton from "@/components/LinkButton.vue";
           class="opacity-60 transition-opacity hover:opacity-100"
           aria-label="抖音"
         >
-          <img :src="douyinIcon" class="size-5" />
+          <img :src="douyinIcon" alt="" class="size-5" />
         </a>
       </div>
       <p>&copy; 2026 Project Yuki. All rights reserved.</p>

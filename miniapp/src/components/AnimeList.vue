@@ -7,6 +7,7 @@ import AnimeCard from "./AnimeCard.vue";
 import AnimeCardSkeleton from "./AnimeCardSkeleton.vue";
 import AnimeListItem from "./AnimeListItem.vue";
 import AnimeListItemSkeleton from "./AnimeListItemSkeleton.vue";
+import ErrorState from "./ErrorState.vue";
 
 withDefaults(
   defineProps<{
@@ -14,7 +15,7 @@ withDefaults(
     total: number;
     loading: boolean;
     finished: boolean;
-    error?: string;
+    error?: unknown;
     emptyText?: string;
     layout?: ListLayout;
     sortBy?: SortBy;
@@ -26,13 +27,7 @@ const emit = defineEmits<{ retry: [] }>();
 </script>
 
 <template>
-  <view
-    v-if="error && items.length === 0"
-    class="py-20 text-center text-[30px] text-red-600"
-    @tap="emit('retry')"
-  >
-    {{ error }}，点击重试
-  </view>
+  <ErrorState v-if="error && items.length === 0" :error="error" @retry="emit('retry')" />
 
   <template v-else-if="loading && items.length === 0">
     <view v-if="layout === 'grid'" class="grid grid-cols-3 gap-x-2.5 gap-y-4">

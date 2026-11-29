@@ -15,6 +15,14 @@ export interface PlatformConfig {
    * @returns 完整的URL
    */
   getAnimeUrl?: (platformId: string) => string;
+  /**
+   * 原始评分的满分
+   */
+  scoreMax?: number;
+  /**
+   * 原始评分显示的小数位数
+   */
+  scoreDigits?: number;
 }
 
 /**
@@ -26,18 +34,24 @@ const platformConfigs: Record<string, PlatformConfig> = {
     logo: anilistLogo,
     baseUrl: "https://anilist.co",
     getAnimeUrl: (platformId: string) => `https://anilist.co/anime/${platformId}`,
+    scoreMax: 100,
+    scoreDigits: 0,
   },
   Bangumi: {
     name: "Bangumi",
     logo: bangumiLogo,
     baseUrl: "https://bgm.tv",
     getAnimeUrl: (platformId: string) => `https://bgm.tv/subject/${platformId}`,
+    scoreMax: 10,
+    scoreDigits: 1,
   },
   MyAnimeList: {
     name: "MyAnimeList",
     logo: myAnimeListLogo,
     baseUrl: "https://myanimelist.net",
     getAnimeUrl: (platformId: string) => `https://myanimelist.net/anime/${platformId}`,
+    scoreMax: 10,
+    scoreDigits: 2,
   },
 };
 

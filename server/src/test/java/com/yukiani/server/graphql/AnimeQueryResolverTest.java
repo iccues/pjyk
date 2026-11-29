@@ -506,6 +506,24 @@ public class AnimeQueryResolverTest {
                 .andExpect(jsonPath("$.errors[1].extensions.classification").value("BAD_REQUEST"));
     }
 
+    @Test
+    public void testAnimeInvalidOrMissingIdReturnsNotFoundError() throws Exception {
+        String query = """
+                {
+                    invalid: anime(animeId: "abc") { animeId }
+                    missing: anime(animeId: "999999") { animeId }
+                }
+                """;
+
+        mockMvc.perform(post(GRAPHQL_PATH).contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("query", query))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.invalid").value(nullValue()))
+                .andExpect(jsonPath("$.data.missing").value(nullValue()))
+                .andExpect(jsonPath("$.errors", hasSize(2)))
+                .andExpect(jsonPath("$.errors[*].extensions.classification", everyItem(is("NOT_FOUND"))));
+    }
+
     // ============ 辅助方法 ============
 
     private Anime createAndSaveAnime(String titleNative, LocalDate startDate,

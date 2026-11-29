@@ -9,10 +9,13 @@ import { GetAnimeListDocument } from "@/graphql/generated/graphql";
 
 const { animeListParams, createFilterLink, createPageLink } = useAnimeListQuery();
 
-const { data, fetching, error } = useQuery({
+const { data, fetching, error, executeQuery } = useQuery({
   query: GetAnimeListDocument,
   variables: animeListParams,
 });
+
+// 跳过缓存重新请求
+const retry = () => executeQuery({ requestPolicy: "network-only" });
 
 // 动态 SEO 配置
 useAnimeListHead(animeListParams);
@@ -28,6 +31,7 @@ useAnimeListHead(animeListParams);
       :fetching="fetching"
       :error="error"
       :page-link="createPageLink"
+      @retry="retry"
     />
   </div>
 </template>

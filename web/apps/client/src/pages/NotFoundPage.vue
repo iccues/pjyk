@@ -10,6 +10,7 @@ useHead(
   buildSeoHead({
     title: "页面不存在 - 有希计划",
     description: "你访问的页面不存在。",
+    noindex: true,
   }),
 );
 </script>

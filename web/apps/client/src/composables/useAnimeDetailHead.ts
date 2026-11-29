@@ -3,19 +3,18 @@ import { computed, type Ref } from "vue";
 
 import type { GetAnimeDetailQuery } from "@/graphql/generated/graphql";
 import { buildSeoHead } from "@/utils/seoUtils";
+import { getDisplayTitle } from "@/utils/titleUtils";
 
 export function useAnimeDetailHead(anime: Ref<GetAnimeDetailQuery["anime"] | undefined>) {
   const pageTitle = computed(() => {
     if (!anime.value) return "有希计划";
-    const t = anime.value.title;
-    const mainTitle = t.titleCn || t.titleNative || t.titleRomaji || t.titleEn || "未命名动画";
+    const mainTitle = getDisplayTitle(anime.value.title) || "未命名动画";
     return `${mainTitle} - 有希计划`;
   });
 
   const pageDescription = computed(() => {
     if (!anime.value) return "加载动画详情中...";
-    const t = anime.value.title;
-    const title = t.titleCn || t.titleNative || "";
+    const title = getDisplayTitle(anime.value.title);
     let desc = `在有希计划中查看《${title}》的详细信息。`;
     if (anime.value.averageScore) desc += ` 综合评分：${anime.value.averageScore.toFixed(1)}/100。`;
     if (anime.value.startDate) desc += ` 开播日期：${anime.value.startDate}。`;

@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 import type { AnimeItemFragment } from "@/graphql/generated/graphql";
 import { openPage } from "@/utils/navigation";
+import { getDisplayTitle } from "@/utils/title";
 
 const props = defineProps<{
   anime: AnimeItemFragment;
 }>();
 
-const title = computed(() => props.anime.title.titleCn || props.anime.title.titleNative || "");
+const title = computed(() => getDisplayTitle(props.anime.title));
+
+// 封面是否加载失败
+const coverFailed = ref(false);
 
 const openDetail = () => {
   openPage(`/pages/anime/index?animeId=${props.anime.animeId}`);
@@ -21,12 +25,14 @@ const openDetail = () => {
     <view
       class="relative h-0 w-full overflow-hidden rounded-xl bg-gray-100 pt-[140%] shadow-[0_0_0_2px_rgba(16,24,40,0.1)]"
     >
+      <!-- 封面缺失或加载失败时显示占位 -->
       <image
-        v-if="anime.coverImage"
+        v-if="anime.coverImage && !coverFailed"
         class="absolute inset-0 h-full w-full"
         :src="anime.coverImage"
         mode="aspectFill"
         :lazy-load="true"
+        @error="coverFailed = true"
       />
       <view
         v-else

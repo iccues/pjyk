@@ -4,6 +4,8 @@ import { computed, ref, shallowRef } from "vue";
 
 import AnimeDetailSkeleton from "@/components/AnimeDetailSkeleton.vue";
 import AnimeShelf from "@/components/AnimeShelf.vue";
+import ErrorState from "@/components/ErrorState.vue";
+import NotFoundState from "@/components/NotFoundState.vue";
 import PlatformScoreCard from "@/components/PlatformScoreCard.vue";
 import {
   GetAnimeDetailDocument,
@@ -11,31 +13,22 @@ import {
   type AnimeItemFragment,
   type GetAnimeDetailQuery,
 } from "@/graphql/generated/graphql";
-import { errorMessage, request } from "@/graphql/request";
+import { request, requestErrorKind } from "@/graphql/request";
 import { listPageUrl } from "@/utils/filters";
 import { formatInteger } from "@/utils/format";
 import { formatSeason, seasonOfStartMonth } from "@/utils/season";
+import { getDisplayTitle, getSubTitles } from "@/utils/title";
 
 const animeId = ref("");
 // 请求返回前为 undefined，未找到时为 null
 const anime = shallowRef<GetAnimeDetailQuery["anime"]>();
-const error = ref<string>();
+const error = shallowRef<unknown>();
 
-const displayTitle = computed(() => {
-  const t = anime.value?.title;
-  return t ? t.titleCn || t.titleNative || t.titleRomaji || t.titleEn || "" : "";
-});
+const displayTitle = computed(() => (anime.value ? getDisplayTitle(anime.value.title) : ""));
+const subTitles = computed(() => (anime.value ? getSubTitles(anime.value.title) : []));
 
-// 去掉与主标题重复的名称
-const subTitles = computed(() => {
-  const t = anime.value?.title;
-  if (!t) return [];
-  const candidates = [t.titleCn ? t.titleNative : null, t.titleRomaji, t.titleEn];
-  const titles = candidates.filter(
-    (title): title is string => !!title && title !== displayTitle.value,
-  );
-  return [...new Set(titles)];
-});
+// 封面是否加载失败
+const coverFailed = ref(false);
 
 // 开播日期所在的年份和季度
 const animeSeason = computed(() => {
@@ -54,7 +47,7 @@ const loadSeasonAnime = async () => {
   try {
     const data = await request(GetSeasonAnimeDocument, animeSeason.value);
     seasonAnimeList.value = data.animeList.content
-      .filter((item) => String(item.animeId) !== animeId.value)
+      .filter((item) => item.animeId !== animeId.value)
       .slice(0, 12);
   } catch {
     seasonAnimeList.value = [];
@@ -66,28 +59,30 @@ const loadSeasonAnime = async () => {
 const load = async () => {
   error.value = undefined;
   try {
-    const data = await request(GetAnimeDetailDocument, { animeId: Number(animeId.value) });
+    const data = await request(GetAnimeDetailDocument, { animeId: animeId.value });
     anime.value = data.anime;
     if (displayTitle.value) void Taro.setNavigationBarTitle({ title: displayTitle.value });
   } catch (e) {
-    error.value = errorMessage(e);
+    // 资源不存在时按未找到处理
+    if (requestErrorKind(e) === "notFound") {
+      anime.value = null;
+    } else {
+      error.value = e;
+    }
     return;
   }
   void loadSeasonAnime();
 };
 
 const previewCover = () => {
-  if (anime.value?.coverImage) void Taro.previewImage({ urls: [anime.value.coverImage] });
+  if (anime.value?.coverImage && !coverFailed.value) {
+    void Taro.previewImage({ urls: [anime.value.coverImage] });
+  }
 };
 
 useLoad((options: { animeId?: string }) => {
   animeId.value = options.animeId ?? "";
-  // 非数字 id 直接显示未找到
-  if (/^\d+$/.test(animeId.value)) {
-    load();
-  } else {
-    anime.value = null;
-  }
+  load();
 });
 
 useShareAppMessage(() => ({
@@ -97,17 +92,9 @@ useShareAppMessage(() => ({
 </script>
 
 <template>
-  <view v-if="anime === null" class="px-5 pt-20 text-center text-[30px] text-gray-500">
-    未找到该动画
-  </view>
+  <ErrorState v-if="error && !anime" :error="error" @retry="load" />
 
-  <view
-    v-else-if="error && !anime"
-    class="px-5 pt-20 text-center text-[30px] text-red-600"
-    @tap="load"
-  >
-    {{ error }}，点击重试
-  </view>
+  <NotFoundState v-else-if="anime === null" />
 
   <AnimeDetailSkeleton v-else-if="!anime" />
 
@@ -119,11 +106,13 @@ useShareAppMessage(() => ({
           class="relative h-0 w-full overflow-hidden rounded-xl bg-gray-100 pt-[140%] shadow-[0_0_0_2px_rgba(16,24,40,0.1)]"
           @tap="previewCover"
         >
+          <!-- 封面缺失或加载失败时只显示底色 -->
           <image
-            v-if="anime.coverImage"
+            v-if="anime.coverImage && !coverFailed"
             class="absolute inset-0 h-full w-full"
             :src="anime.coverImage"
             mode="aspectFill"
+            @error="coverFailed = true"
           />
         </view>
       </view>
@@ -133,8 +122,8 @@ useShareAppMessage(() => ({
           {{ displayTitle }}
         </view>
         <view
-          v-for="(subTitle, index) in subTitles"
-          :key="index"
+          v-for="subTitle in subTitles"
+          :key="subTitle"
           class="mt-1.5 truncate text-[26px] text-gray-500"
         >
           {{ subTitle }}

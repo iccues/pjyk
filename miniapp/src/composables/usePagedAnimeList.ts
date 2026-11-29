@@ -1,7 +1,6 @@
 import { ref, shallowRef } from "vue";
 
 import type { AnimeListFragment, AnimeItemFragment } from "@/graphql/generated/graphql";
-import { errorMessage } from "@/graphql/request";
 
 /**
  * 触底加载的动画列表，fetchPage 接收从 0 开始的页码
@@ -10,7 +9,7 @@ export function usePagedAnimeList(fetchPage: (pageNumber: number) => Promise<Ani
   const items = shallowRef<AnimeItemFragment[]>([]);
   const total = ref(0);
   const loading = ref(true);
-  const error = ref<string>();
+  const error = shallowRef<unknown>();
   const finished = ref(false);
   let nextPage = 0;
   // 每次 reset 递增，丢弃之前请求的结果
@@ -30,7 +29,7 @@ export function usePagedAnimeList(fetchPage: (pageNumber: number) => Promise<Ani
       nextPage = page.pageInfo.number + 1;
       finished.value = nextPage >= page.pageInfo.totalPages;
     } catch (e) {
-      if (current === generation) error.value = errorMessage(e);
+      if (current === generation) error.value = e;
     } finally {
       if (current === generation) loading.value = false;
     }

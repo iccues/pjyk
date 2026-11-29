@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { TopRight } from "@element-plus/icons-vue";
 import { getPlatformConfig } from "@pjyk-web/shared/config/platforms.ts";
 import { computed } from "vue";
 
 import type { MappingItemFragment } from "@/graphql/generated/graphql";
+import { formatInteger } from "@/utils/formatUtils";
 
 const props = defineProps<{
   mapping: MappingItemFragment;
@@ -13,22 +13,31 @@ const platformConfig = computed(() => getPlatformConfig(props.mapping.platformKe
 const animeUrl = computed(() =>
   platformConfig.value.getAnimeUrl?.(props.mapping.platformKey.platformId),
 );
-const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+// 按平台精度格式化原始评分
+const rawScoreText = computed(() =>
+  props.mapping.rawScore?.toFixed(platformConfig.value.scoreDigits ?? 1),
+);
+
+// 有平台链接时作为外链的属性
+const linkAttrs = computed(() =>
+  animeUrl.value ? { href: animeUrl.value, target: "_blank", rel: "noopener noreferrer" } : {},
+);
 </script>
 
 <template>
-  <a
-    v-if="animeUrl"
-    :href="animeUrl"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="group flex flex-col gap-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-5 no-underline transition-colors hover:bg-gray-100"
+  <!-- 有平台链接时渲染为外链，否则渲染为普通卡片。 -->
+  <component
+    :is="animeUrl ? 'a' : 'div'"
+    v-bind="linkAttrs"
+    class="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-5 no-underline transition-colors"
+    :class="{ 'group hover:bg-gray-100': animeUrl }"
   >
     <div class="flex items-center gap-3">
       <img
         v-if="platformConfig.logo"
         :src="platformConfig.logo"
-        :alt="platformConfig.name"
+        alt=""
         class="size-6 object-contain"
       />
       <span
@@ -36,13 +45,11 @@ const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
       >
         {{ platformConfig.name }}
       </span>
-      <!-- 通过父元素设置图标颜色，并加粗描边。 -->
       <span
+        v-if="animeUrl"
         aria-hidden="true"
-        class="ml-auto inline-flex shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 [&_svg]:stroke-current [&_svg]:stroke-60"
-      >
-        <TopRight class="size-3.5" />
-      </span>
+        class="icon-[material-symbols--arrow-outward-rounded] ml-auto size-4.5 shrink-0 text-gray-400 transition-colors group-hover:text-gray-600"
+      />
     </div>
 
     <!-- 标准化评分 -->
@@ -57,22 +64,27 @@ const formater = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
     <dl class="flex flex-wrap gap-x-6 gap-y-2 empty:hidden">
       <div v-if="mapping.rawScore != null" class="flex flex-col gap-0.5">
         <dt class="text-[12px] text-gray-500">原始评分</dt>
-        <dd class="text-[14px] font-semibold text-indigo-600 tabular-nums">
-          {{ mapping.rawScore.toFixed(1) }}
+        <dd
+          class="flex items-baseline gap-0.5 text-[14px] font-semibold text-indigo-600 tabular-nums"
+        >
+          {{ rawScoreText }}
+          <span v-if="platformConfig.scoreMax" class="text-[12px] font-medium text-gray-400">
+            /{{ platformConfig.scoreMax }}
+          </span>
         </dd>
       </div>
       <div v-if="mapping.rawPopularity != null" class="flex flex-col gap-0.5">
         <dt class="text-[12px] text-gray-500">原始人气</dt>
         <dd class="text-[14px] font-semibold text-pink-500 tabular-nums">
-          {{ formater.format(mapping.rawPopularity) }}
+          {{ formatInteger(mapping.rawPopularity) }}
         </dd>
       </div>
       <div v-if="mapping.normalizedPopularity != null" class="flex flex-col gap-0.5">
         <dt class="text-[12px] text-gray-500">标准化人气</dt>
         <dd class="text-[14px] font-semibold text-pink-500 tabular-nums">
-          {{ formater.format(mapping.normalizedPopularity) }}
+          {{ formatInteger(mapping.normalizedPopularity) }}
         </dd>
       </div>
     </dl>
-  </a>
+  </component>
 </template>

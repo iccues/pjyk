@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Iconify 图标类 */
+@plugin "@iconify/tailwind4";
+
 @layer base {
   /* 固定浅色配色，避免透明画布受浏览器深色模式影响。 */
   :root {
@@ -15,6 +18,7 @@
 /* 页面布局变量 */
 :root {
   --page-max-width: 1400px;
+  --detail-max-width: 1100px;
   --page-gutter: 1.25rem;
 }
 
@@ -33,7 +37,7 @@
 /* 详情页窄版容器 */
 @utility container-detail {
   margin-inline: auto;
-  max-width: 1100px;
+  max-width: var(--detail-max-width);
   padding-inline: var(--page-gutter);
 }
 

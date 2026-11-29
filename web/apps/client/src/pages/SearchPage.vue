@@ -11,12 +11,15 @@ const { searchInput, searchParams, handleSearch, createPageLink } = useSearchQue
 
 useSearchHead(searchParams);
 
-const { data, fetching, error } = useQuery({
+const { data, fetching, error, executeQuery } = useQuery({
   query: GetAnimeListBySearchDocument,
   variables: searchParams,
   // 空关键词时暂停查询。
   pause: () => !searchParams.value.keyword,
 });
+
+// 跳过缓存重新请求
+const retry = () => executeQuery({ requestPolicy: "network-only" });
 </script>
 
 <template>
@@ -34,6 +37,7 @@ const { data, fetching, error } = useQuery({
       :fetching="fetching"
       :error="error"
       :page-link="createPageLink"
+      @retry="retry"
     />
   </div>
 </template>
