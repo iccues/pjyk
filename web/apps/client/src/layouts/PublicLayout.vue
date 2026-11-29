@@ -5,6 +5,7 @@ import douyinIcon from "@pjyk-web/shared/assets/tiktok.svg";
 import xiaohongshuIcon from "@pjyk-web/shared/assets/xiaohongshu.svg";
 
 import logo from "@/assets/logo.svg";
+import publicSecurityRecordIcon from "@/assets/public-security-record.png";
 import LinkButton from "@/components/LinkButton.vue";
 </script>
 
@@ -83,7 +84,26 @@ import LinkButton from "@/components/LinkButton.vue";
           <img :src="douyinIcon" alt="" class="size-5" />
         </a>
       </div>
-      <p>&copy; 2026 Project Yuki. All rights reserved.</p>
+      <div class="flex flex-col items-center gap-2 leading-5">
+        <p>&copy; 2026 Project Yuki. All rights reserved.</p>
+        <a
+          href="https://beian.mps.gov.cn/#/query/webSearch?code=44070302441034"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-gray-800"
+        >
+          <img :src="publicSecurityRecordIcon" alt="" width="18" height="20" class="shrink-0" />
+          <span>粤公网安备44070302441034号</span>
+        </a>
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-gray-800"
+        >
+          粤ICP备2026172590号
+        </a>
+      </div>
     </footer>
   </div>
 </template>
