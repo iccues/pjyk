@@ -169,7 +169,7 @@ public class MyAnimeListFetchServiceTest {
 
     @Test
     public void testAdjustScore_WithoutConfiguredPriorKeepsRawScore() {
-        assertEquals(8.5, service.adjustScore(8.5, 10), 0.0001);
+        assertEquals(8.5, service.adjustScore(8.5, 10.0), 0.0001);
     }
 
     @Test

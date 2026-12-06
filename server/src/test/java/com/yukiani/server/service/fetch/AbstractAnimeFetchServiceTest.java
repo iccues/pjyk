@@ -151,6 +151,74 @@ public class AbstractAnimeFetchServiceTest {
     }
 
     @Test
+    public void testRecalculateMetrics_UnconfiguredParamsClearNormalizedMetrics() {
+        PlatformConfig unconfigured = new PlatformConfig();
+        when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(unconfigured);
+
+        Mapping mapping = new Mapping();
+        mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
+        mapping.setRawScore(8.5);
+        mapping.setRawPopularity(1000.0);
+        mapping.setNormalizedScore(75.0);
+        mapping.setNormalizedPopularity(12500.0);
+
+        testService.recalculateMetrics(mapping);
+
+        assertNull(mapping.getNormalizedScore());
+        assertNull(mapping.getNormalizedPopularity());
+    }
+
+    @Test
+    public void testRecalculateMetrics_OnlyScoreParamsConfiguredWithoutPrior() {
+        PlatformConfig scoreOnlyConfig = new PlatformConfig();
+        scoreOnlyConfig.setScoreMean(6.0);
+        scoreOnlyConfig.setScoreStd(1.0);
+        when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(scoreOnlyConfig);
+
+        Mapping mapping = new Mapping();
+        mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
+        mapping.setRawScore(7.5);
+        mapping.setRawPopularity(1000.0);
+        mapping.setNormalizedPopularity(12500.0);
+
+        testService.recalculateMetrics(mapping);
+
+        assertNull(mapping.getNormalizedPopularity());
+        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+    }
+
+    @Test
+    public void testRecalculateMetrics_PriorConfiguredWithoutPopularityMedianReturnsNullScore() {
+        PlatformConfig missingMedianConfig = new PlatformConfig();
+        missingMedianConfig.setScoreMean(6.0);
+        missingMedianConfig.setScoreStd(1.0);
+        missingMedianConfig.setScorePriorStrength(1000.0);
+        when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(missingMedianConfig);
+
+        Mapping mapping = new Mapping();
+        mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
+        mapping.setRawScore(9.0);
+        mapping.setRawPopularity(80.0);
+
+        testService.recalculateMetrics(mapping);
+
+        assertNull(mapping.getNormalizedPopularity());
+        assertNull(mapping.getNormalizedScore());
+    }
+
+    @Test
+    public void testNormalize_NonPositiveStdOrMedianReturnsNull() {
+        PlatformConfig invalidConfig = new PlatformConfig();
+        invalidConfig.setScoreMean(6.0);
+        invalidConfig.setScoreStd(0.0);
+        invalidConfig.setPopularityMedian(-100.0);
+        when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(invalidConfig);
+
+        assertNull(testService.normalizeScore(8.0));
+        assertNull(testService.normalizePopularity(80.0));
+    }
+
+    @Test
     public void testBuildMapping_WithoutScore() throws Exception {
         // 准备 JSON 数据（无评分）
         String jsonString = """
