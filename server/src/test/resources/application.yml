@@ -46,3 +46,9 @@ platform:
     score-weight: 1
     score-mean: 7.0
     score-std: 1.0
+  filmarks:
+    popularity-weight: 1
+    popularity-median: 10000.0
+    score-weight: 1
+    score-mean: 3.8
+    score-std: 0.4

@@ -22,6 +22,8 @@ public class FetchService {
     AniListFetchService aniListFetchService;
     @Resource
     MyAnimeListFetchService myAnimeListFetchService;
+    @Resource
+    FilmarksFetchService filmarksFetchService;
 
     @Resource
     TitleBasedLinkService titleBasedLinkService;
@@ -50,10 +52,12 @@ public class FetchService {
             case Bangumi -> safeFetchMappings(bangumiFetchService, Platform.Bangumi, year, season);
             case AniList -> safeFetchMappings(aniListFetchService, Platform.AniList, year, season);
             case MyAnimeList -> safeFetchMappings(myAnimeListFetchService, Platform.MyAnimeList, year, season);
+            case Filmarks -> safeFetchMappings(filmarksFetchService, Platform.Filmarks, year, season);
             case null -> {
                 safeFetchMappings(bangumiFetchService, Platform.Bangumi, year, season);
                 safeFetchMappings(aniListFetchService, Platform.AniList, year, season);
                 safeFetchMappings(myAnimeListFetchService, Platform.MyAnimeList, year, season);
+                safeFetchMappings(filmarksFetchService, Platform.Filmarks, year, season);
             }
         }
     }
@@ -84,6 +88,7 @@ public class FetchService {
             case Bangumi -> bangumiFetchService;
             case AniList -> aniListFetchService;
             case MyAnimeList -> myAnimeListFetchService;
+            case Filmarks -> filmarksFetchService;
         };
     }
 }

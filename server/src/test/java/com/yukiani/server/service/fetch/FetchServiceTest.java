@@ -26,6 +26,9 @@ public class FetchServiceTest {
     private MyAnimeListFetchService myAnimeListFetchService;
 
     @Mock
+    private FilmarksFetchService filmarksFetchService;
+
+    @Mock
     private TitleBasedLinkService titleBasedLinkService;
 
     @InjectMocks
@@ -56,6 +59,14 @@ public class FetchServiceTest {
     }
 
     @Test
+    public void testGetFetchService_Filmarks() {
+        AbstractAnimeFetchService result = fetchService.getFetchService(Platform.Filmarks);
+
+        assertNotNull(result);
+        assertEquals(filmarksFetchService, result);
+    }
+
+    @Test
     public void testFetchMapping_CallsAllServices() {
         int year = 2024;
         Season season = Season.WINTER;
@@ -65,6 +76,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
     }
 
     @Test
@@ -84,6 +96,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
 
         verify(titleBasedLinkService, times(1)).linkAllOrphanedMappings();
 
@@ -105,6 +118,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
     }
 
     @Test
@@ -123,6 +137,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
     }
 
     @Test
@@ -141,6 +156,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
     }
 
     @Test
@@ -161,6 +177,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
     }
 
     @Test
@@ -175,6 +192,8 @@ public class FetchServiceTest {
                 .when(aniListFetchService).fetchAndSaveMappings(year, season);
         doThrow(new FetchFailedException(Platform.MyAnimeList, "year=2024, season=SPRING"))
                 .when(myAnimeListFetchService).fetchAndSaveMappings(year, season);
+        doThrow(new FetchFailedException(Platform.Filmarks, "year=2024, season=SPRING"))
+                .when(filmarksFetchService).fetchAndSaveMappings(year, season);
 
         // Execute - should not throw exception even when all fail
         fetchService.fetchMapping(year, season, null);
@@ -183,6 +202,7 @@ public class FetchServiceTest {
         verify(bangumiFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(aniListFetchService, times(1)).fetchAndSaveMappings(year, season);
         verify(myAnimeListFetchService, times(1)).fetchAndSaveMappings(year, season);
+        verify(filmarksFetchService, times(1)).fetchAndSaveMappings(year, season);
     }
 
     @Test

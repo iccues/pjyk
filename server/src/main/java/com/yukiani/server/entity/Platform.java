@@ -4,4 +4,5 @@ public enum Platform {
     Bangumi,
     AniList,
     MyAnimeList,
+    Filmarks,
 }
