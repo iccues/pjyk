@@ -21,7 +21,7 @@ import java.util.Map;
  * 通过 Bangumi API 抓取动画 Mapping 和指标。
  */
 @Service
-public class BangumiFetchService extends AbstractAnimeFetchService {
+public class BangumiFetchService extends AbstractJsonAnimeFetchService {
     @Override
     protected Platform getPlatform() {
         return Platform.Bangumi;

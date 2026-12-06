@@ -9,15 +9,11 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import tools.jackson.databind.JsonNode;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 定义外部平台动画数据的抓取、字段提取、指标归一化和持久化模板。
- *
- * <p>平台实现只负责 API 调用与 field mapping，公共流程负责构造并幂等保存 Mapping。</p>
+ * 外部平台动画数据的抓取模板：平台实现负责抓取并解析为 {@link FetchedMapping}，这里负责指标归一化和保存 Mapping。
  */
 @Slf4j
 public abstract class AbstractAnimeFetchService {
@@ -28,36 +24,6 @@ public abstract class AbstractAnimeFetchService {
     protected PlatformConfigProperties platformConfigProperties;
 
     protected abstract Platform getPlatform();
-
-    /**
-     * 提取开播日期。
-     *
-     * @return 平台数据中的开播日期；缺失或无效时返回 {@code null}
-     */
-    protected abstract LocalDate extractStartDate(JsonNode jsonNode);
-
-    protected abstract AnimeTitles extractTitles(JsonNode jsonNode);
-
-    /**
-     * 提取封面地址。
-     *
-     * @return 平台数据中的封面地址；缺失时返回 {@code null}
-     */
-    protected abstract String extractCoverImage(JsonNode jsonNode);
-
-    /**
-     * 提取平台侧 platformId。
-     *
-     * @return platformId；缺失时返回 {@code null}
-     */
-    protected abstract String extractPlatformId(JsonNode jsonNode);
-
-    /**
-     * 提取平台原始评分。
-     *
-     * @return 平台原始评分；无有效评分时返回 {@code null}
-     */
-    protected abstract Double extractRawScore(JsonNode jsonNode);
 
     /**
      * 按平台先验均值和归一化热度对原始评分进行平滑。
@@ -101,13 +67,6 @@ public abstract class AbstractAnimeFetchService {
     }
 
     /**
-     * 提取平台原始热度。
-     *
-     * @return 平台原始热度；缺失时由平台实现返回零
-     */
-    protected abstract double extractRawPopularity(JsonNode jsonNode);
-
-    /**
      * 使用平台热度中位数将原始热度缩放到统一尺度。
      */
     public double normalizePopularity(double rawPopularity) {
@@ -116,38 +75,30 @@ public abstract class AbstractAnimeFetchService {
         return rawPopularity / median * 10000;
     }
 
-    protected MappingInfo extractMappingInfo(JsonNode jsonNode) {
-        return new MappingInfo(
-                extractTitles(jsonNode),
-                extractCoverImage(jsonNode),
-                extractStartDate(jsonNode)
-        );
-    }
-
     /**
-     * 抓取指定年份和季度的全部平台数据。
+     * 抓取并解析指定年份和季度的全部平台条目。
      *
      * @param season 开播季度；为空时抓取全年
      */
-    protected abstract List<JsonNode> fetchMappingJson(int year, Season season);
+    protected abstract List<FetchedMapping> fetchMappings(int year, Season season);
 
     /**
-     * 按 platformId 抓取单条数据。
+     * 按 platformId 抓取并解析单个条目。
      *
-     * @return 平台原始数据；平台未返回内容时返回 {@code null}
+     * @return 解析结果；平台未返回内容时返回 {@code null}
      */
-    protected abstract JsonNode fetchSingleMappingJson(String platformId);
+    protected abstract FetchedMapping fetchSingleMapping(String platformId);
 
     /**
-     * 从单条平台数据构造 Mapping 并计算归一化指标，不做校验也不保存。
+     * 从解析结果构造 Mapping 并计算归一化指标，不做校验也不保存。
      *
      * <p>platformId 和开播日期可能为 {@code null}，由调用方按需检查后再保存。</p>
      */
-    Mapping buildMapping(JsonNode jsonNode) {
-        PlatformKey platformKey = new PlatformKey(getPlatform(), extractPlatformId(jsonNode));
-        Mapping mapping = new Mapping(platformKey, extractMappingInfo(jsonNode));
-        mapping.setRawPopularity(extractRawPopularity(jsonNode));
-        mapping.setRawScore(extractRawScore(jsonNode));
+    Mapping buildMapping(FetchedMapping fetched) {
+        PlatformKey platformKey = new PlatformKey(getPlatform(), fetched.platformId());
+        Mapping mapping = new Mapping(platformKey, fetched.info());
+        mapping.setRawPopularity(fetched.rawPopularity());
+        mapping.setRawScore(fetched.rawScore());
         recalculateMetrics(mapping);
         return mapping;
     }
@@ -183,9 +134,9 @@ public abstract class AbstractAnimeFetchService {
     @Transactional
     public void fetchAndSaveMappings(int year, Season season) {
         try {
-            List<JsonNode> mediaList = fetchMappingJson(year, season);
-            for (JsonNode jsonNode : mediaList) {
-                Mapping mapping = buildMapping(jsonNode);
+            List<FetchedMapping> fetchedList = fetchMappings(year, season);
+            for (FetchedMapping fetched : fetchedList) {
+                Mapping mapping = buildMapping(fetched);
                 // 缺少 platformId 或开播日期的条目无法参与主数据关联，不必保存。
                 if (mapping.getPlatformKey().getPlatformId() == null || mapping.getMappingInfo().getStartDate() == null) {
                     continue;
@@ -215,12 +166,12 @@ public abstract class AbstractAnimeFetchService {
     @Transactional
     public Mapping fetchAndSaveMapping(String platformId) {
         try {
-            JsonNode jsonNode = fetchSingleMappingJson(platformId);
-            if (jsonNode == null) {
-                log.warn("{} API returned null for platformId={}", getPlatform(), platformId);
+            FetchedMapping fetched = fetchSingleMapping(platformId);
+            if (fetched == null) {
+                log.warn("{} returned nothing for platformId={}", getPlatform(), platformId);
                 throw new FetchFailedException(getPlatform(), platformId);
             }
-            Mapping mapping = buildMapping(jsonNode);
+            Mapping mapping = buildMapping(fetched);
             // 平台返回其他条目或缺少 platformId 时，保存它并不能更新请求的 Mapping。
             if (!platformId.equals(mapping.getPlatformKey().getPlatformId())) {
                 log.warn("{} returned platformId={} for requested platformId={}",

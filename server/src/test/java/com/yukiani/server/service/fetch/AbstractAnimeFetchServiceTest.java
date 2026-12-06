@@ -54,27 +54,36 @@ public class AbstractAnimeFetchServiceTest {
         lenient().when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(bangumiConfig);
     }
 
+    /** 先转换为 FetchedMapping 再构造 Mapping。 */
+    private Mapping buildMapping(JsonNode jsonNode) {
+        return testService.buildMapping(testService.toFetchedMapping(jsonNode));
+    }
+
     @Test
-    public void testExtractMappingInfo() throws Exception {
+    public void testToFetchedMapping() throws Exception {
         // 准备 JSON 数据
         String jsonString = """
                 {
                     "id": "12345",
                     "title": "Test Anime",
                     "coverImage": "https://example.com/image.jpg",
-                    "startDate": "2024-01-15"
+                    "startDate": "2024-01-15",
+                    "score": 8.5,
+                    "popularity": 80
                 }
                 """;
         JsonNode jsonNode = objectMapper.readTree(jsonString);
 
         // 调用方法
-        MappingInfo result = testService.extractMappingInfo(jsonNode);
+        FetchedMapping result = testService.toFetchedMapping(jsonNode);
 
         // 验证结果
-        assertNotNull(result);
-        assertEquals("Test Anime", result.getTitle().getTitleNative());
-        assertEquals("https://example.com/image.jpg", result.getCoverImage());
-        assertEquals(LocalDate.of(2024, 1, 15), result.getStartDate());
+        assertEquals("12345", result.platformId());
+        assertEquals("Test Anime", result.info().getTitle().getTitleNative());
+        assertEquals("https://example.com/image.jpg", result.info().getCoverImage());
+        assertEquals(LocalDate.of(2024, 1, 15), result.info().getStartDate());
+        assertEquals(8.5, result.rawScore(), 0.0001);
+        assertEquals(80.0, result.rawPopularity(), 0.0001);
     }
 
     @Test
@@ -90,7 +99,7 @@ public class AbstractAnimeFetchServiceTest {
         JsonNode jsonNode = objectMapper.readTree(jsonString);
 
         // 调用方法
-        Mapping mapping = testService.buildMapping(jsonNode);
+        Mapping mapping = buildMapping(jsonNode);
 
         // 验证：只构造不保存
         assertEquals(Platform.Bangumi, mapping.getPlatformKey().getPlatform());
@@ -112,7 +121,7 @@ public class AbstractAnimeFetchServiceTest {
                 """;
         JsonNode jsonNode = objectMapper.readTree(jsonString);
 
-        Mapping mapping = testService.buildMapping(jsonNode);
+        Mapping mapping = buildMapping(jsonNode);
 
         assertEquals(9.0, mapping.getRawScore(), 0.0001);
         assertEquals(80.0, mapping.getRawPopularity(), 0.0001);
@@ -154,13 +163,13 @@ public class AbstractAnimeFetchServiceTest {
         JsonNode jsonNode = objectMapper.readTree(jsonString);
 
         // 调用方法并验证：无有效评分时归一化评分为空
-        assertNull(testService.buildMapping(jsonNode).getNormalizedScore());
+        assertNull(buildMapping(jsonNode).getNormalizedScore());
     }
 
     @Test
     public void testBuildMapping_KeepsMissingFieldsAsNull() throws Exception {
         // 构造时不做校验，缺失的 platformId 和开播日期留给调用方判断
-        Mapping mapping = testService.buildMapping(objectMapper.readTree("""
+        Mapping mapping = buildMapping(objectMapper.readTree("""
                 { "title": "Empty Media" }
                 """));
 
@@ -372,7 +381,7 @@ public class AbstractAnimeFetchServiceTest {
     }
 
     // 测试用的具体实现类
-    private static class TestAnimeFetchService extends AbstractAnimeFetchService {
+    private static class TestAnimeFetchService extends AbstractJsonAnimeFetchService {
         public List<JsonNode> mockMediaList;
         public JsonNode mockSingleNode;
         public boolean shouldThrowWebClientException = false;
