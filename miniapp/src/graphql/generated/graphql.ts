@@ -7,6 +7,7 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 export type Platform =
   | 'AniList'
   | 'Bangumi'
+  | 'Filmarks'
   | 'MyAnimeList';
 
 export type Season =

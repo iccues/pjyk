@@ -1,5 +1,6 @@
 import anilistLogo from "../assets/logo/anilist.png";
 import bangumiLogo from "../assets/logo/bangumi.png";
+import filmarksLogo from "../assets/logo/filmarks.svg";
 import myAnimeListLogo from "../assets/logo/myanimelist.svg";
 
 /**
@@ -52,6 +53,14 @@ const platformConfigs: Record<string, PlatformConfig> = {
     getAnimeUrl: (platformId: string) => `https://myanimelist.net/anime/${platformId}`,
     scoreMax: 10,
     scoreDigits: 2,
+  },
+  Filmarks: {
+    name: "Filmarks",
+    logo: filmarksLogo,
+    baseUrl: "https://filmarks.com",
+    getAnimeUrl: (platformId: string) => `https://filmarks.com/${platformId}`,
+    scoreMax: 5,
+    scoreDigits: 1,
   },
 };
 

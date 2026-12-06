@@ -38,4 +38,5 @@ export const PLATFORM_OPTIONS: SelectOption<string>[] = [
   { label: "Bangumi", value: "Bangumi" },
   { label: "AniList", value: "AniList" },
   { label: "MyAnimeList", value: "MyAnimeList" },
+  { label: "Filmarks", value: "Filmarks" },
 ];
