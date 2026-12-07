@@ -45,9 +45,19 @@ public interface GraphQLTypeMapper {
 
     @Mapping(target = "animeId", source = "animeId", qualifiedByName = "longToString")
     @Mapping(target = "startDate", source = "startDate", qualifiedByName = "localDateToString")
+    @Mapping(target = "mappings", source = "mappings", qualifiedByName = "sortedMappings")
     @Mapping(target = "metricHistory", ignore = true)
     @Mapping(target = "metricAt", ignore = true)
     com.yukiani.server.generated.types.Anime toGraphQLAnime(Anime anime);
+
+    @Named("sortedMappings")
+    default List<com.yukiani.server.generated.types.Mapping> toSortedGraphQLMappings(
+            List<com.yukiani.server.entity.Mapping> mappings) {
+        return mappings.stream()
+                .sorted(com.yukiani.server.entity.Mapping.DISPLAY_ORDER)
+                .map(this::toGraphQLMapping)
+                .toList();
+    }
 
     @Mapping(target = "mappingId", source = "mappingId", qualifiedByName = "longToString")
     @Mapping(target = "metricHistory", ignore = true)

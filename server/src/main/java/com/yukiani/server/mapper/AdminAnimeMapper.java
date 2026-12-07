@@ -5,6 +5,7 @@ import com.yukiani.server.entity.Anime;
 import com.yukiani.server.entity.Mapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.util.List;
@@ -17,7 +18,16 @@ public abstract class AdminAnimeMapper {
 
     public abstract List<AdminMappingDTO> toMappingDtoList(List<Mapping> mappingList);
 
+    @org.mapstruct.Mapping(target = "mappings", source = "mappings", qualifiedByName = "sortedMappings")
     public abstract AdminAnimeDTO toAnimeDto(Anime anime);
+
+    @Named("sortedMappings")
+    protected List<AdminMappingDTO> toSortedMappingDtoList(List<Mapping> mappings) {
+        return mappings.stream()
+                .sorted(Mapping.DISPLAY_ORDER)
+                .map(this::toMappingDto)
+                .toList();
+    }
 
     public abstract List<AdminAnimeDTO> toAnimeDtoList(List<Anime> animeList);
 
