@@ -31,7 +31,7 @@ platform:
     popularity-weight: 2
     popularity-median: 800.0
     score-weight: 2
-    score-prior-strength: 1000
+    score-prior-strength: 50
     score-mean: 6.0
     score-std: 1.0
   anilist:

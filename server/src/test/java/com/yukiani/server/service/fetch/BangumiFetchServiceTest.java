@@ -29,7 +29,7 @@ public class BangumiFetchServiceTest {
         PlatformConfig bangumiConfig = new PlatformConfig();
         bangumiConfig.setScoreMean(6.0);
         bangumiConfig.setScoreStd(1.0);
-        bangumiConfig.setScorePriorStrength(1000.0);
+        bangumiConfig.setScorePriorStrength(50.0);
         bangumiConfig.setPopularityMedian(800.0);
 
         Field bangumiField = PlatformConfigProperties.class.getDeclaredField("bangumi");
@@ -140,21 +140,58 @@ public class BangumiFetchServiceTest {
     }
 
     @Test
+    public void testExtractRatingCount() throws Exception {
+        JsonNode jsonNode = objectMapper.readTree("""
+                {
+                    "rating": {
+                        "total": 1160
+                    }
+                }
+                """);
+
+        assertEquals(1160L, service.extractRatingCount(jsonNode));
+        assertNull(service.extractRatingCount(objectMapper.readTree("{}")));
+    }
+
+    @Test
+    public void testExtractMemberCount() throws Exception {
+        JsonNode jsonNode = objectMapper.readTree("""
+                {
+                    "collection": {
+                        "wish": 293,
+                        "collect": 1263,
+                        "doing": 319,
+                        "on_hold": 171,
+                        "dropped": 774
+                    }
+                }
+                """);
+
+        assertEquals(2820L, service.extractMemberCount(jsonNode));
+        assertNull(service.extractMemberCount(objectMapper.readTree("{}")));
+    }
+
+    @Test
     public void testAdjustScore_WithBayesianSmoothing() {
-        assertEquals(6.2727, service.adjustScore(9.0, 100.0), 0.0001);
-        assertEquals(7.5, service.adjustScore(9.0, 1000.0), 0.0001);
-        assertEquals(8.7273, service.adjustScore(9.0, 10000.0), 0.0001);
+        assertEquals(6.2727, service.adjustScore(9.0, 5L), 0.0001);
+        assertEquals(7.5, service.adjustScore(9.0, 50L), 0.0001);
+        assertEquals(8.7273, service.adjustScore(9.0, 500L), 0.0001);
     }
 
     @Test
     public void testAdjustScore_WithoutRatingsFallsBackToPriorMean() {
-        assertEquals(6.0, service.adjustScore(9.0, 0.0), 0.0001);
-        assertEquals(6.0, service.adjustScore(9.0, -1.0), 0.0001);
+        assertEquals(6.0, service.adjustScore(9.0, 0L), 0.0001);
+        assertEquals(6.0, service.adjustScore(9.0, -1L), 0.0001);
+    }
+
+    @Test
+    public void testAdjustScore_MissingRatingCountReturnsNull() {
+        assertNull(service.adjustScore(9.0, null));
     }
 
     @Test
     public void testAdjustedAndNormalizedScore_IsNotClamped() {
-        Double adjustedScore = service.adjustScore(10.0, 100000.0);
+        Double adjustedScore = service.adjustScore(10.0, 5000L);
         double normalizedScore = service.normalizeScore(adjustedScore);
 
         assertTrue(normalizedScore > 100);

@@ -448,9 +448,9 @@ public class AnimeQueryResolverTest {
         mapping.setUpdateTime(Instant.now());
         mapping.setAnime(anime);
         mappingRepository.save(mapping);
-        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), 7.0, 25000.0,
+        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), 7.0, 25000.0, 25000L, null,
                 Instant.parse("2024-01-01T00:00:00Z")));
-        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), null, null,
+        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), null, null, null, null,
                 Instant.parse("2024-01-03T00:00:00Z")));
         String query = """
                 { anime(animeId: "%s") {

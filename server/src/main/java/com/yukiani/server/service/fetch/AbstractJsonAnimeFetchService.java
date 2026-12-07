@@ -52,6 +52,25 @@ public abstract class AbstractJsonAnimeFetchService extends AbstractAnimeFetchSe
     protected abstract double extractRawPopularity(JsonNode jsonNode);
 
     /**
+     * 提取平台评分人数。
+     *
+     * @return 评分人数；平台未提供时返回 {@code null}
+     */
+    protected abstract Long extractRatingCount(JsonNode jsonNode);
+
+    /**
+     * 提取平台关注人数。
+     *
+     * @return 关注人数；平台未提供时返回 {@code null}
+     */
+    protected abstract Long extractMemberCount(JsonNode jsonNode);
+
+    /** 读取整数；节点缺失或不是数字时返回 {@code null}。 */
+    protected static Long longOrNull(JsonNode node) {
+        return node.isNumber() ? node.asLong() : null;
+    }
+
+    /**
      * 抓取指定年份和季度的全部平台数据。
      *
      * @param season 开播季度；为空时抓取全年
@@ -89,7 +108,9 @@ public abstract class AbstractJsonAnimeFetchService extends AbstractAnimeFetchSe
                 extractPlatformId(jsonNode),
                 info,
                 extractRawScore(jsonNode),
-                extractRawPopularity(jsonNode)
+                extractRawPopularity(jsonNode),
+                extractRatingCount(jsonNode),
+                extractMemberCount(jsonNode)
         );
     }
 }

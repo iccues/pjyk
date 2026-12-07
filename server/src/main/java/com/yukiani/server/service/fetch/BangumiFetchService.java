@@ -16,6 +16,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * 通过 Bangumi API 抓取动画 Mapping 和指标。
@@ -72,6 +73,23 @@ public class BangumiFetchService extends AbstractJsonAnimeFetchService {
     @Override
     protected double extractRawPopularity(JsonNode jsonNode) {
         return jsonNode.path("rating").path("total").asDouble();
+    }
+
+    @Override
+    protected Long extractRatingCount(JsonNode jsonNode) {
+        return longOrNull(jsonNode.path("rating").path("total"));
+    }
+
+    @Override
+    protected Long extractMemberCount(JsonNode jsonNode) {
+        JsonNode collection = jsonNode.path("collection");
+        if (!collection.isObject()) {
+            return null;
+        }
+        // 想看、看过、在看、搁置、抛弃人数之和
+        return Stream.of("wish", "collect", "doing", "on_hold", "dropped")
+                .mapToLong(status -> collection.path(status).asLong(0))
+                .sum();
     }
 
     @Override

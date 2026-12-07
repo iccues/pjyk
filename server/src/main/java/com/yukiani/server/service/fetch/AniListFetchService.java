@@ -81,6 +81,25 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
     }
 
     @Override
+    protected Long extractRatingCount(JsonNode jsonNode) {
+        JsonNode distribution = jsonNode.path("stats").path("scoreDistribution");
+        if (!distribution.isArray()) {
+            return null;
+        }
+        // 各分数段人数之和
+        long total = 0;
+        for (JsonNode bucket : distribution) {
+            total += bucket.path("amount").asLong(0);
+        }
+        return total;
+    }
+
+    @Override
+    protected Long extractMemberCount(JsonNode jsonNode) {
+        return longOrNull(jsonNode.path("popularity"));
+    }
+
+    @Override
     protected List<JsonNode> fetchMappingJson(int year, Season season) {
         List<JsonNode> list = new ArrayList<>();
         for (int i = 1; ; i++) {
@@ -119,6 +138,11 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
                       }
                       averageScore
                       popularity
+                      stats {
+                        scoreDistribution {
+                          amount
+                        }
+                      }
                       startDate {
                         year
                         month
@@ -175,6 +199,11 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
                     }
                     averageScore
                     popularity
+                    stats {
+                      scoreDistribution {
+                        amount
+                      }
+                    }
                     startDate {
                       year
                       month

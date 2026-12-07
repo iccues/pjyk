@@ -418,6 +418,30 @@ public class MappingRepoServiceTest {
     }
 
     @Test
+    public void testSaveOrUpdate_CopiesRatingAndMemberCount() {
+        Mapping first = metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z"));
+        first.setRatingCount(1000L);
+        first.setMemberCount(3000L);
+        mappingRepoService.saveOrUpdate(first);
+
+        Mapping second = metricMapping(8.5, 1200.0, Instant.parse("2024-01-02T00:00:00Z"));
+        second.setRatingCount(1200L);
+        second.setMemberCount(3500L);
+        mappingRepoService.saveOrUpdate(second);
+
+        Mapping updated = mappingRepository.findByPlatformKey(new PlatformKey(Platform.MyAnimeList, "12345"));
+        assertEquals(1200L, updated.getRatingCount());
+        assertEquals(3500L, updated.getMemberCount());
+
+        List<MappingMetricHistory> history = historyByTime();
+        assertEquals(2, history.size());
+        assertEquals(1000L, history.get(0).getRatingCount());
+        assertEquals(3000L, history.get(0).getMemberCount());
+        assertEquals(1200L, history.get(1).getRatingCount());
+        assertEquals(3500L, history.get(1).getMemberCount());
+    }
+
+    @Test
     public void testMetricHistory_SurvivesMappingDeletion() {
         mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z")));
         mappingRepository.flush();

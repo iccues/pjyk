@@ -177,6 +177,8 @@ public class MetricTimelineService {
         mapping.setPlatformKey(history.getPlatformKey());
         mapping.setRawScore(history.getRawScore());
         mapping.setRawPopularity(history.getRawPopularity());
+        mapping.setRatingCount(history.getRatingCount());
+        mapping.setMemberCount(history.getMemberCount());
         fetchService.getFetchService(platform).recalculateMetrics(mapping);
         return mapping;
     }

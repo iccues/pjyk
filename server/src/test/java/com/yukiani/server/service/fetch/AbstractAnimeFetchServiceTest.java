@@ -49,7 +49,7 @@ public class AbstractAnimeFetchServiceTest {
         PlatformConfig bangumiConfig = new PlatformConfig();
         bangumiConfig.setScoreMean(6.0);
         bangumiConfig.setScoreStd(1.0);
-        bangumiConfig.setScorePriorStrength(1000.0);
+        bangumiConfig.setScorePriorStrength(50.0);
         bangumiConfig.setPopularityMedian(800.0);
         lenient().when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(bangumiConfig);
     }
@@ -69,7 +69,9 @@ public class AbstractAnimeFetchServiceTest {
                     "coverImage": "https://example.com/image.jpg",
                     "startDate": "2024-01-15",
                     "score": 8.5,
-                    "popularity": 80
+                    "popularity": 80,
+                    "ratingCount": 40,
+                    "memberCount": 120
                 }
                 """;
         JsonNode jsonNode = objectMapper.readTree(jsonString);
@@ -84,6 +86,8 @@ public class AbstractAnimeFetchServiceTest {
         assertEquals(LocalDate.of(2024, 1, 15), result.info().getStartDate());
         assertEquals(8.5, result.rawScore(), 0.0001);
         assertEquals(80.0, result.rawPopularity(), 0.0001);
+        assertEquals(40L, result.ratingCount());
+        assertEquals(120L, result.memberCount());
     }
 
     @Test
@@ -93,7 +97,8 @@ public class AbstractAnimeFetchServiceTest {
                 {
                     "id": "12345",
                     "title": "Test Anime",
-                    "score": 8.5
+                    "score": 8.5,
+                    "ratingCount": 100
                 }
                 """;
         JsonNode jsonNode = objectMapper.readTree(jsonString);
@@ -116,7 +121,9 @@ public class AbstractAnimeFetchServiceTest {
                     "id": "12345",
                     "title": "Test Anime",
                     "score": 9.0,
-                    "popularity": 80
+                    "popularity": 80,
+                    "ratingCount": 50,
+                    "memberCount": 200
                 }
                 """;
         JsonNode jsonNode = objectMapper.readTree(jsonString);
@@ -125,6 +132,8 @@ public class AbstractAnimeFetchServiceTest {
 
         assertEquals(9.0, mapping.getRawScore(), 0.0001);
         assertEquals(80.0, mapping.getRawPopularity(), 0.0001);
+        assertEquals(50L, mapping.getRatingCount());
+        assertEquals(200L, mapping.getMemberCount());
         assertEquals(1000.0, mapping.getNormalizedPopularity(), 0.0001);
         assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
     }
@@ -134,6 +143,7 @@ public class AbstractAnimeFetchServiceTest {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
         mapping.setRawPopularity(80.0);
+        mapping.setRatingCount(50L);
         mapping.setRawScore(9.0);
 
         testService.recalculateMetrics(mapping);
@@ -188,13 +198,7 @@ public class AbstractAnimeFetchServiceTest {
     }
 
     @Test
-    public void testRecalculateMetrics_PriorConfiguredWithoutPopularityMedianReturnsNullScore() {
-        PlatformConfig missingMedianConfig = new PlatformConfig();
-        missingMedianConfig.setScoreMean(6.0);
-        missingMedianConfig.setScoreStd(1.0);
-        missingMedianConfig.setScorePriorStrength(1000.0);
-        when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(missingMedianConfig);
-
+    public void testRecalculateMetrics_PriorConfiguredWithoutRatingCountReturnsNullScore() {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
         mapping.setRawScore(9.0);
@@ -202,8 +206,28 @@ public class AbstractAnimeFetchServiceTest {
 
         testService.recalculateMetrics(mapping);
 
-        assertNull(mapping.getNormalizedPopularity());
+        assertEquals(1000.0, mapping.getNormalizedPopularity(), 0.0001);
         assertNull(mapping.getNormalizedScore());
+    }
+
+    @Test
+    public void testRecalculateMetrics_SmoothingWithoutPopularityMedian() {
+        PlatformConfig missingMedianConfig = new PlatformConfig();
+        missingMedianConfig.setScoreMean(6.0);
+        missingMedianConfig.setScoreStd(1.0);
+        missingMedianConfig.setScorePriorStrength(50.0);
+        when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(missingMedianConfig);
+
+        Mapping mapping = new Mapping();
+        mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
+        mapping.setRawScore(9.0);
+        mapping.setRawPopularity(80.0);
+        mapping.setRatingCount(50L);
+
+        testService.recalculateMetrics(mapping);
+
+        assertNull(mapping.getNormalizedPopularity());
+        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -497,6 +521,16 @@ public class AbstractAnimeFetchServiceTest {
         @Override
         protected double extractRawPopularity(JsonNode jsonNode) {
             return jsonNode.path("popularity").asDouble(0.0);
+        }
+
+        @Override
+        protected Long extractRatingCount(JsonNode jsonNode) {
+            return longOrNull(jsonNode.path("ratingCount"));
+        }
+
+        @Override
+        protected Long extractMemberCount(JsonNode jsonNode) {
+            return longOrNull(jsonNode.path("memberCount"));
         }
 
         @Override

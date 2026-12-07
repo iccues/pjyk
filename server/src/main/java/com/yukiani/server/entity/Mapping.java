@@ -61,6 +61,12 @@ public class Mapping {
     /** 按来源平台热度基准转换后的统一尺度热度。 */
     Double normalizedPopularity;
 
+    /** 来源平台的评分人数；平台未提供时为 {@code null}。 */
+    Long ratingCount;
+
+    /** 来源平台的关注人数；平台未提供时为 {@code null}。 */
+    Long memberCount;
+
     /** 最近一次抓取到的平台标题、封面和开播日期快照。 */
     @Embedded
     MappingInfo mappingInfo;

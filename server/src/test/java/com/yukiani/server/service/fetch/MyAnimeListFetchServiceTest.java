@@ -168,8 +168,29 @@ public class MyAnimeListFetchServiceTest {
     }
 
     @Test
+    public void testExtractRatingAndMemberCount() throws Exception {
+        JsonNode jsonNode = objectMapper.readTree("""
+                {
+                    "num_scoring_users": 25071,
+                    "num_list_users": 60000
+                }
+                """);
+
+        assertEquals(25071L, service.extractRatingCount(jsonNode));
+        assertEquals(60000L, service.extractMemberCount(jsonNode));
+    }
+
+    @Test
+    public void testExtractRatingAndMemberCount_Missing() throws Exception {
+        JsonNode jsonNode = objectMapper.readTree("{}");
+
+        assertNull(service.extractRatingCount(jsonNode));
+        assertNull(service.extractMemberCount(jsonNode));
+    }
+
+    @Test
     public void testAdjustScore_WithoutConfiguredPriorKeepsRawScore() {
-        assertEquals(8.5, service.adjustScore(8.5, 10.0), 0.0001);
+        assertEquals(8.5, service.adjustScore(8.5, 10L), 0.0001);
     }
 
     @Test
