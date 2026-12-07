@@ -101,6 +101,33 @@ public class AdminAnimeMapperTest {
     }
 
     @Test
+    public void testToAnimeDto_SortedMappings() {
+        Mapping filmarks = createMapping(101L, Platform.Filmarks, "fm-1");
+        Mapping anilist = createMapping(102L, Platform.AniList, "al-1");
+        Mapping mal = createMapping(103L, Platform.MyAnimeList, "mal-1");
+        Mapping bangumiHighId = createMapping(205L, Platform.Bangumi, "bgm-2");
+        Mapping bangumiLowId = createMapping(104L, Platform.Bangumi, "bgm-1");
+
+        testAnime.setMappings(List.of(filmarks, anilist, bangumiHighId, mal, bangumiLowId));
+
+        AdminAnimeDTO result = adminAnimeMapper.toAnimeDto(testAnime);
+
+        assertNotNull(result);
+        assertEquals(
+                List.of(104L, 205L, 103L, 102L, 101L),
+                result.mappings().stream().map(AdminMappingDTO::mappingId).toList()
+        );
+    }
+
+    private Mapping createMapping(Long mappingId, Platform platform, String platformId) {
+        Mapping mapping = new Mapping();
+        mapping.setMappingId(mappingId);
+        mapping.setAnime(testAnime);
+        mapping.setPlatformKey(new PlatformKey(platform, platformId));
+        return mapping;
+    }
+
+    @Test
     public void testToAnimeDto_NullFields() {
         // 准备：设置部分字段为 null
         testAnime.setTitle(null);

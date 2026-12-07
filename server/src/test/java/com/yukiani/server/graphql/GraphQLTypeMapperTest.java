@@ -200,6 +200,34 @@ public class GraphQLTypeMapperTest {
         assertEquals(0, result.getMappings().size());
     }
 
+    @Test
+    public void testToGraphQLAnime_SortedMappings() {
+        Mapping filmarks = createMapping(101L, Platform.Filmarks, "fm-1");
+        Mapping anilist = createMapping(102L, Platform.AniList, "al-1");
+        Mapping mal = createMapping(103L, Platform.MyAnimeList, "mal-1");
+        Mapping bangumiHighId = createMapping(205L, Platform.Bangumi, "bgm-2");
+        Mapping bangumiLowId = createMapping(104L, Platform.Bangumi, "bgm-1");
+
+        testAnime.setMappings(List.of(filmarks, anilist, bangumiHighId, mal, bangumiLowId));
+
+        com.yukiani.server.generated.types.Anime result = graphQLTypeMapper.toGraphQLAnime(testAnime);
+
+        assertNotNull(result);
+        assertEquals(
+                List.of("104", "205", "103", "102", "101"),
+                result.getMappings().stream()
+                        .map(com.yukiani.server.generated.types.Mapping::getMappingId)
+                        .toList()
+        );
+    }
+
+    private static Mapping createMapping(Long mappingId, Platform platform, String platformId) {
+        Mapping mapping = new Mapping();
+        mapping.setMappingId(mappingId);
+        mapping.setPlatformKey(new PlatformKey(platform, platformId));
+        return mapping;
+    }
+
     // ============ toGraphQLMapping 测试 ============
 
     @Test

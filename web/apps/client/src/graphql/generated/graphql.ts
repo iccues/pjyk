@@ -7,6 +7,7 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
 export type Platform =
   | 'AniList'
   | 'Bangumi'
+  | 'Filmarks'
   | 'MyAnimeList';
 
 export type Season =

@@ -9,6 +9,7 @@ import lombok.ToString;
 import org.hibernate.annotations.NaturalId;
 
 import java.time.Instant;
+import java.util.Comparator;
 
 /**
  * 外部平台 Mapping Entity，保存 Anime 关联及平台原始指标。
@@ -66,6 +67,11 @@ public class Mapping {
 
     /** 最近一次成功抓取并保存该平台 Mapping 的时间。 */
     Instant updateTime;
+
+    /** 展示用的固定排序：按平台声明顺序，同平台按 mappingId 升序。 */
+    public static final Comparator<Mapping> DISPLAY_ORDER =
+            Comparator.comparing((Mapping m) -> m.getPlatformKey().getPlatform())
+                    .thenComparing(Mapping::getMappingId);
 
     /**
      * 创建外部平台 Mapping 并记录首次更新时间。

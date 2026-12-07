@@ -18,7 +18,7 @@ import java.util.List;
  * 通过 MyAnimeList API 抓取动画 Mapping 和指标。
  */
 @Service
-public class MyAnimeListFetchService extends AbstractAnimeFetchService {
+public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
 
     @Override
     protected Platform getPlatform() {

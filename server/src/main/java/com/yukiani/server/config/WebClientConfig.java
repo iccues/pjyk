@@ -52,6 +52,18 @@ public class WebClientConfig {
                 .build();
     }
 
+    @Bean
+    public WebClient filmarksWebClient() {
+        return WebClient.builder()
+                .baseUrl("https://filmarks.com")
+                .clientConnector(connector())
+                // 响应缓冲区上限调到 4 MiB
+                .exchangeStrategies(ExchangeStrategies.builder()
+                        .codecs(cfg -> cfg.defaultCodecs().maxInMemorySize(4 * 1024 * 1024))
+                        .build())
+                .build();
+    }
+
     private static ReactorClientHttpConnector connector() {
         HttpClient httpClient = HttpClient.create()
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, CONNECT_TIMEOUT_MS)

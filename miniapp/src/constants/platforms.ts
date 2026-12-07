@@ -1,5 +1,6 @@
 import anilistLogo from "@/assets/platforms/anilist.png";
 import bangumiLogo from "@/assets/platforms/bangumi.png";
+import filmarksLogo from "@/assets/platforms/filmarks.png";
 import myAnimeListLogo from "@/assets/platforms/myanimelist.png";
 import type { Platform } from "@/graphql/generated/graphql";
 
@@ -33,6 +34,12 @@ const platformConfigs: Record<Platform, PlatformConfig> = {
     logo: myAnimeListLogo,
     scoreMax: 10,
     scoreDigits: 2,
+  },
+  Filmarks: {
+    name: "Filmarks",
+    logo: filmarksLogo,
+    scoreMax: 5,
+    scoreDigits: 1,
   },
 };
 
