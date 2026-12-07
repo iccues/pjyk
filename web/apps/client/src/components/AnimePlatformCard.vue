@@ -60,7 +60,7 @@ const linkAttrs = computed(() =>
       <span class="text-[13px] text-gray-500">标准化评分</span>
     </div>
 
-    <!-- 补充评分与人气数据；无内容时隐藏。 -->
+    <!-- 原始评分、评分人数和关注人数；无内容时隐藏。 -->
     <dl class="flex flex-wrap gap-x-6 gap-y-2 empty:hidden">
       <div v-if="mapping.rawScore != null" class="flex flex-col gap-0.5">
         <dt class="text-[12px] text-gray-500">原始评分</dt>
@@ -73,16 +73,16 @@ const linkAttrs = computed(() =>
           </span>
         </dd>
       </div>
-      <div v-if="mapping.rawPopularity != null" class="flex flex-col gap-0.5">
-        <dt class="text-[12px] text-gray-500">原始人气</dt>
+      <div v-if="mapping.ratingCount != null" class="flex flex-col gap-0.5">
+        <dt class="text-[12px] text-gray-500">评分人数</dt>
         <dd class="text-[14px] font-semibold text-pink-500 tabular-nums">
-          {{ formatInteger(mapping.rawPopularity) }}
+          {{ formatInteger(mapping.ratingCount) }}
         </dd>
       </div>
-      <div v-if="mapping.normalizedPopularity != null" class="flex flex-col gap-0.5">
-        <dt class="text-[12px] text-gray-500">标准化人气</dt>
+      <div v-if="mapping.memberCount != null" class="flex flex-col gap-0.5">
+        <dt class="text-[12px] text-gray-500">关注人数</dt>
         <dd class="text-[14px] font-semibold text-pink-500 tabular-nums">
-          {{ formatInteger(mapping.normalizedPopularity) }}
+          {{ formatInteger(mapping.memberCount) }}
         </dd>
       </div>
     </dl>

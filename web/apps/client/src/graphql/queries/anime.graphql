@@ -102,6 +102,6 @@ fragment MappingItem on Mapping {
   }
   rawScore
   normalizedScore
-  rawPopularity
-  normalizedPopularity
+  ratingCount
+  memberCount
 }
