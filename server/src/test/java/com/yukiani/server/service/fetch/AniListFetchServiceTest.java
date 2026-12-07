@@ -144,6 +144,33 @@ public class AniListFetchServiceTest {
     }
 
     @Test
+    public void testExtractRatingAndMemberCount() throws Exception {
+        JsonNode jsonNode = objectMapper.readTree("""
+                {
+                    "popularity": 11480,
+                    "stats": {
+                        "scoreDistribution": [
+                            { "score": 10, "amount": 12 },
+                            { "score": 50, "amount": 480 },
+                            { "score": 100, "amount": 2000 }
+                        ]
+                    }
+                }
+                """);
+
+        assertEquals(2492L, service.extractRatingCount(jsonNode));
+        assertEquals(11480L, service.extractMemberCount(jsonNode));
+    }
+
+    @Test
+    public void testExtractRatingAndMemberCount_Missing() throws Exception {
+        JsonNode jsonNode = objectMapper.readTree("{}");
+
+        assertNull(service.extractRatingCount(jsonNode));
+        assertNull(service.extractMemberCount(jsonNode));
+    }
+
+    @Test
     public void testNormalizeScore() {
         // AniList: mean=70.0, std=10.0
         // z = (85.0 - 70.0) / 10.0 = 1.5

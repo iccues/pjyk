@@ -74,6 +74,16 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
     }
 
     @Override
+    protected Long extractRatingCount(JsonNode jsonNode) {
+        return longOrNull(jsonNode.path("num_scoring_users"));
+    }
+
+    @Override
+    protected Long extractMemberCount(JsonNode jsonNode) {
+        return longOrNull(jsonNode.path("num_list_users"));
+    }
+
+    @Override
     protected List<JsonNode> fetchMappingJson(int year, Season season) {
         if (season == null) {
             List<JsonNode> list = new ArrayList<>();
@@ -121,7 +131,7 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
                 () -> myAnimeListWebClient.get()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/anime/season/{year}/{season}")
-                                .queryParam("fields", "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,media_type")
+                                .queryParam("fields", "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,num_list_users,media_type")
                                 .queryParam("limit", pageSize)
                                 .queryParam("offset", page * pageSize)
                                 .build(year, season.toLowerName()))
@@ -138,7 +148,7 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
                 () -> myAnimeListWebClient.get()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/anime/{anime_id}")
-                                .queryParam("fields", "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,media_type")
+                                .queryParam("fields", "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,num_list_users,media_type")
                                 .build(platformId))
                         .retrieve()
                         .bodyToMono(JsonNode.class)

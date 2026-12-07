@@ -57,8 +57,10 @@ type Mapping {
     platformKey: PlatformKey!
     rawScore: Float
     normalizedScore: Float
-    rawPopularity: Float
-    normalizedPopularity: Float
+    rawPopularity: Float @deprecated
+    normalizedPopularity: Float @deprecated
+    ratingCount: Int
+    memberCount: Int
     metricHistory(from: String!, to: String!): [MappingMetricPoint!]!
     metricAt(at: String!): MappingMetricPoint
 }

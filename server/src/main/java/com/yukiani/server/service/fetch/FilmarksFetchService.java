@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 通过 Filmarks 网页抓取动画 Mapping：评分为五分制，热度为 Mark! 与 Clip! 数之和。
+ * 通过 Filmarks 网页抓取动画 Mapping：评分为五分制，评分人数为 Mark! 数，热度和关注人数为 Mark! 与 Clip! 数之和。
  *
  * <p>platformId 为 {@code animes/{seriesId}/{seasonId}} 或 {@code movies/{movieId}}。</p>
  */
@@ -95,7 +95,7 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
         );
         // 卡片评分区的评分，不含下方短评
         Double rawScore = parseScore(card.select(".p-content-cassette__rate .c-rating__score").text());
-        return new FetchedMapping(platformId, info, rawScore, count(mark) + count(clip));
+        return toFetchedMapping(platformId, info, rawScore, mark, clip);
     }
 
     @Override
@@ -118,7 +118,15 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
                 parseDate(head.select(".p-content-detail__primary-info-title:matches(^(公開日|上映日)：)").text())
         );
         Double rawScore = parseScore(head.select(".c2-rating-l__text").text());
-        return new FetchedMapping(platformIdOf(mark), info, rawScore, count(mark) + count(clip));
+        return toFetchedMapping(platformIdOf(mark), info, rawScore, mark, clip);
+    }
+
+    /** 评分人数取 Mark! 数，热度和关注人数取 Mark! 与 Clip! 数之和。 */
+    private static FetchedMapping toFetchedMapping(String platformId, MappingInfo info, Double rawScore,
+                                                   JsonNode mark, JsonNode clip) {
+        long markCount = count(mark);
+        long memberCount = markCount + count(clip);
+        return new FetchedMapping(platformId, info, rawScore, memberCount, markCount, memberCount);
     }
 
     /**

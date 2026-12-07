@@ -47,19 +47,15 @@ const rawScoreText = computed(() =>
           </view>
         </view>
         <view class="shrink-0">
-          <view class="text-[22px] text-gray-400">原始人气</view>
+          <view class="text-[22px] text-gray-400">评分人数</view>
           <view class="text-[26px] font-semibold text-gray-700 tabular-nums">
-            {{ mapping.rawPopularity != null ? formatInteger(mapping.rawPopularity) : "—" }}
+            {{ mapping.ratingCount != null ? formatInteger(mapping.ratingCount) : "—" }}
           </view>
         </view>
         <view class="shrink-0">
-          <view class="text-[22px] text-gray-400">标准化人气</view>
+          <view class="text-[22px] text-gray-400">关注人数</view>
           <view class="text-[26px] font-semibold text-gray-700 tabular-nums">
-            {{
-              mapping.normalizedPopularity != null
-                ? formatInteger(mapping.normalizedPopularity)
-                : "—"
-            }}
+            {{ mapping.memberCount != null ? formatInteger(mapping.memberCount) : "—" }}
           </view>
         </view>
       </view>

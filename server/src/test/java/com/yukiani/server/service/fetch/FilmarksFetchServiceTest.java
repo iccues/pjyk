@@ -160,6 +160,9 @@ class FilmarksFetchServiceTest {
         assertEquals(4.3, mapping.getRawScore());
         // 16704 + 10450 = 27154，不含其他作品的 7 + 8
         assertEquals(27154.0, mapping.getRawPopularity());
+        // 评分人数取 Mark! 数，关注人数取 Mark! 与 Clip! 数之和
+        assertEquals(16704L, mapping.getRatingCount());
+        assertEquals(27154L, mapping.getMemberCount());
         assertNotNull(mapping.getNormalizedScore());
         assertNotNull(mapping.getNormalizedPopularity());
     }
@@ -212,6 +215,8 @@ class FilmarksFetchServiceTest {
         // 评分不取短评的 5.0；热度 = 21819 + 8828
         assertEquals(4.1, saved.get(0).getRawScore());
         assertEquals(30647.0, saved.get(0).getRawPopularity());
+        assertEquals(21819L, saved.get(0).getRatingCount());
+        assertEquals(30647L, saved.get(0).getMemberCount());
 
         assertEquals("animes/4083/5525", saved.get(1).getPlatformKey().getPlatformId());
         assertEquals(4.2, saved.get(1).getRawScore());

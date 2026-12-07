@@ -36,9 +36,9 @@ export type GetAnimeDetailQueryVariables = Exact<{
 }>;
 
 
-export type GetAnimeDetailQuery = { anime: { animeId: string, coverImage: string | null, startDate: string | null, averageScore: number | null, popularity: number | null, title: { titleNative: string | null, titleRomaji: string | null, titleEn: string | null, titleCn: string | null }, mappings: Array<{ mappingId: string, rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } }> } | null };
+export type GetAnimeDetailQuery = { anime: { animeId: string, coverImage: string | null, startDate: string | null, averageScore: number | null, popularity: number | null, title: { titleNative: string | null, titleRomaji: string | null, titleEn: string | null, titleCn: string | null }, mappings: Array<{ mappingId: string, rawScore: number | null, normalizedScore: number | null, ratingCount: number | null, memberCount: number | null, platformKey: { platform: Platform, platformId: string } }> } | null };
 
-export type MappingItemFragment = { rawScore: number | null, normalizedScore: number | null, rawPopularity: number | null, normalizedPopularity: number | null, platformKey: { platform: Platform, platformId: string } };
+export type MappingItemFragment = { rawScore: number | null, normalizedScore: number | null, ratingCount: number | null, memberCount: number | null, platformKey: { platform: Platform, platformId: string } };
 
 export type GetSeasonAnimeQueryVariables = Exact<{
   year: number;
@@ -96,8 +96,8 @@ export const MappingItemFragmentDoc = new TypedDocumentString(`
   }
   rawScore
   normalizedScore
-  rawPopularity
-  normalizedPopularity
+  ratingCount
+  memberCount
 }
     `, {"fragmentName":"MappingItem"}) as unknown as TypedDocumentString<MappingItemFragment, unknown>;
 export const AnimeItemFragmentDoc = new TypedDocumentString(`
@@ -201,8 +201,8 @@ export const GetAnimeDetailDocument = new TypedDocumentString(`
   }
   rawScore
   normalizedScore
-  rawPopularity
-  normalizedPopularity
+  ratingCount
+  memberCount
 }`) as unknown as TypedDocumentString<GetAnimeDetailQuery, GetAnimeDetailQueryVariables>;
 export const GetSeasonAnimeDocument = new TypedDocumentString(`
     query GetSeasonAnime($year: Int!, $season: Season!) {

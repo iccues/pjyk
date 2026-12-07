@@ -65,8 +65,8 @@ fragment MappingItem on Mapping {
   }
   rawScore
   normalizedScore
-  rawPopularity
-  normalizedPopularity
+  ratingCount
+  memberCount
 }
 
 query GetSeasonAnime($year: Int!, $season: Season!) {

@@ -26,7 +26,7 @@ public class MappingRepoService {
     /**
      * 按平台 natural key 新增或更新 Mapping，并在更新现有 Mapping 后刷新关联动画指标。
      *
-     * <p>每次保存都会追加一条原始指标快照，包括指标未变化或两项指标均为空的情况。
+     * <p>每次保存都会追加一条原始指标快照，包括指标未变化或指标均为空的情况。
      * Mapping 与快照在同一事务中写入。</p>
      *
      * @return 保存后受管理的 Mapping。新增时不是传入的对象本身：Mapping 的 version 初始为 0，
@@ -42,6 +42,8 @@ public class MappingRepoService {
             existing.setUpdateTime(m.getUpdateTime());
             existing.setRawPopularity(m.getRawPopularity());
             existing.setNormalizedPopularity(m.getNormalizedPopularity());
+            existing.setRatingCount(m.getRatingCount());
+            existing.setMemberCount(m.getMemberCount());
 
             Anime anime = existing.getAnime();
             if (anime != null) {
@@ -64,6 +66,8 @@ public class MappingRepoService {
                 mapping.getPlatformKey(),
                 mapping.getRawScore(),
                 mapping.getRawPopularity(),
+                mapping.getRatingCount(),
+                mapping.getMemberCount(),
                 mapping.getUpdateTime()
         ));
     }

@@ -26,15 +26,15 @@ public abstract class AbstractAnimeFetchService {
     protected abstract Platform getPlatform();
 
     /**
-     * 按平台先验均值和归一化热度对原始评分进行平滑。
+     * 按平台先验均值和评分人数对原始评分进行平滑。
      *
      * <p>未配置先验强度时返回原始评分。</p>
      *
-     * @param rawScore             平台原始评分
-     * @param normalizedPopularity 以平台热度中位数为 10000 归一化后的热度
-     * @return 平滑后的评分；原始评分无效，或启用平滑但缺少平台均值、归一化热度时返回 {@code null}
+     * @param rawScore    平台原始评分
+     * @param ratingCount 平台评分人数
+     * @return 平滑后的评分；原始评分无效，或启用平滑但缺少平台均值、评分人数时返回 {@code null}
      */
-    public Double adjustScore(Double rawScore, Double normalizedPopularity) {
+    public Double adjustScore(Double rawScore, Long ratingCount) {
         if (rawScore == null || rawScore <= 0) {
             return null;
         }
@@ -46,13 +46,13 @@ public abstract class AbstractAnimeFetchService {
         }
 
         Double scoreMean = config.getScoreMean();
-        if (scoreMean == null || normalizedPopularity == null) {
+        if (scoreMean == null || ratingCount == null) {
             return null;
         }
 
-        double validPopularity = Math.max(normalizedPopularity, 0);
-        return (validPopularity * rawScore + priorStrength * scoreMean)
-                / (validPopularity + priorStrength);
+        double validCount = Math.max(ratingCount, 0L);
+        return (validCount * rawScore + priorStrength * scoreMean)
+                / (validCount + priorStrength);
     }
 
     /**
@@ -112,6 +112,8 @@ public abstract class AbstractAnimeFetchService {
         Mapping mapping = new Mapping(platformKey, fetched.info());
         mapping.setRawPopularity(fetched.rawPopularity());
         mapping.setRawScore(fetched.rawScore());
+        mapping.setRatingCount(fetched.ratingCount());
+        mapping.setMemberCount(fetched.memberCount());
         recalculateMetrics(mapping);
         return mapping;
     }
@@ -133,7 +135,7 @@ public abstract class AbstractAnimeFetchService {
                 : normalizePopularity(rawPopularity);
         mapping.setNormalizedPopularity(normalizedPopularity);
 
-        Double adjustedScore = adjustScore(mapping.getRawScore(), normalizedPopularity);
+        Double adjustedScore = adjustScore(mapping.getRawScore(), mapping.getRatingCount());
         mapping.setNormalizedScore(normalizeScore(adjustedScore));
     }
 
