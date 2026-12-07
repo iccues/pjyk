@@ -55,6 +55,8 @@ public class GraphQLTypeMapperTest {
         mapping.setNormalizedScore(8.8);
         mapping.setRawPopularity(50000.0);
         mapping.setNormalizedPopularity(0.9);
+        mapping.setRatingCount(20000L);
+        mapping.setMemberCount(50000L);
         mapping.setAnime(testAnime);
 
         testAnime.setMappings(List.of(mapping));
@@ -245,6 +247,8 @@ public class GraphQLTypeMapperTest {
         assertEquals(8.8, result.getNormalizedScore());
         assertEquals(50000.0, result.getRawPopularity());
         assertEquals(0.9, result.getNormalizedPopularity());
+        assertEquals(20000, result.getRatingCount());
+        assertEquals(50000, result.getMemberCount());
     }
 
     @Test
@@ -262,6 +266,8 @@ public class GraphQLTypeMapperTest {
         assertNull(result.getNormalizedScore());
         assertNull(result.getRawPopularity());
         assertNull(result.getNormalizedPopularity());
+        assertNull(result.getRatingCount());
+        assertNull(result.getMemberCount());
     }
 
     // ============ toAnimePage 测试 ============
