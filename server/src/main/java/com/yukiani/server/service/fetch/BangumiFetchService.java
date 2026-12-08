@@ -161,4 +161,33 @@ public class BangumiFetchService extends AbstractJsonAnimeFetchService {
                 String.format("Bangumi.fetchSingle(platformId=%s)", platformId)
         );
     }
+
+    /** 关键词搜索返回的最大记录数。 */
+    final int searchLimit = 20;
+
+    @Override
+    protected List<JsonNode> searchMappingJson(String keyword) {
+        // 只搜索动画条目
+        Map<String, Object> body = Map.of(
+                "keyword", keyword,
+                "filter", Map.of("type", List.of(2)));
+
+        JsonNode result = RetryUtil.executeWithRetry(
+                () -> bangumiWebClient.post()
+                        .uri(uriBuilder -> uriBuilder.path("/search/subjects")
+                                .queryParam("limit", searchLimit)
+                                .build())
+                        .bodyValue(body)
+                        .retrieve()
+                        .bodyToMono(JsonNode.class)
+                        .block(),
+                String.format("Bangumi.search(keyword=%s)", keyword)
+        );
+
+        List<JsonNode> list = new ArrayList<>();
+        if (result != null) {
+            result.path("data").forEach(list::add);
+        }
+        return list;
+    }
 }

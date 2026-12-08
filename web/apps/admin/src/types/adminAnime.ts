@@ -25,6 +25,15 @@ export interface AdminMapping {
   mappingInfo: MappingInfo;
 }
 
+/** 平台搜索结果：mappingId 和 animeId 为库中已有条目的值，没有时为 null。 */
+export interface MappingSearchResult {
+  platformKey: PlatformKey;
+  rawScore: number | null;
+  mappingInfo: MappingInfo;
+  mappingId: number | null;
+  animeId: number | null;
+}
+
 export interface MappingInfo {
   title: AnimeTitles;
   coverImage: string;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Refresh } from "@element-plus/icons-vue";
+import { Plus, Refresh, Search } from "@element-plus/icons-vue";
 import { useQuery } from "@tanstack/vue-query";
 import { ElAlert, ElButton, ElMessage, ElMessageBox, ElTag, vLoading } from "element-plus";
 import { storeToRefs } from "pinia";
@@ -9,6 +9,7 @@ import { VueDraggable } from "vue-draggable-plus";
 import { deleteMapping, getUnlinkedMappings } from "@/api/mapping";
 import AdminMappingItem from "@/components/AdminMappingItem.vue";
 import MappingFormDialog from "@/components/MappingFormDialog.vue";
+import MappingSearchDialog from "@/components/MappingSearchDialog.vue";
 import { useAdminListPageStore } from "@/stores/adminListPageStore.ts";
 
 // --- 1. Store 状态与核心逻辑 ---
@@ -18,6 +19,7 @@ const { mappingList } = storeToRefs(useAdminListPageStore());
 const { applyMappingChange, removeMappingFromUnmapped } = useAdminListPageStore();
 
 const mappingDialogVisible = ref(false);
+const searchDialogVisible = ref(false);
 
 // --- 2. 数据加载 (TanStack Query) ---
 
@@ -67,6 +69,9 @@ const handleDeleteMapping = async (mappingId: number) => {
       </div>
       <div class="flex items-center gap-2">
         <el-button :icon="Refresh" circle size="small" @click="refetch()" />
+        <el-button size="small" :icon="Search" @click="searchDialogVisible = true">
+          搜索添加
+        </el-button>
         <el-button type="primary" size="small" :icon="Plus" @click="mappingDialogVisible = true">
           新建映射
         </el-button>
@@ -103,5 +108,8 @@ const handleDeleteMapping = async (mappingId: number) => {
 
     <!-- Mapping 表单对话框 -->
     <MappingFormDialog v-model:visible="mappingDialogVisible" />
+
+    <!-- 搜索添加对话框 -->
+    <MappingSearchDialog v-model:visible="searchDialogVisible" />
   </div>
 </template>

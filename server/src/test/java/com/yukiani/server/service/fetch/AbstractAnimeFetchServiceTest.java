@@ -472,14 +472,48 @@ public class AbstractAnimeFetchServiceTest {
         verify(mappingRepoService, never()).saveOrUpdate(any(Mapping.class));
     }
 
+    @Test
+    public void testSearch_SkipsResultsWithoutPlatformIdAndSavesNothing() throws Exception {
+        testService.mockSearchList = List.of(
+                objectMapper.readTree("""
+                        { "id": "12345", "title": "Test Anime", "startDate": "2024-01-15", "score": 8.5 }
+                        """),
+                objectMapper.readTree("""
+                        { "title": "No Id Anime", "startDate": "2024-01-15" }
+                        """)
+        );
+
+        List<FetchedMapping> results = testService.search("Test");
+
+        assertEquals(1, results.size());
+        assertEquals("12345", results.get(0).platformId());
+        assertEquals("Test Anime", results.get(0).info().getTitle().getTitleNative());
+        assertEquals(8.5, results.get(0).rawScore(), 0.0001);
+        verify(mappingRepoService, never()).saveOrUpdate(any(Mapping.class));
+    }
+
+    @Test
+    public void testSearch_WebClientResponseException() {
+        testService.shouldThrowWebClientExceptionForSearch = true;
+
+        FetchFailedException exception = assertThrows(FetchFailedException.class,
+                () -> testService.search("Test"));
+
+        assertTrue(exception.getMessage().contains("Bangumi"));
+        assertTrue(exception.getMessage().contains("keyword=Test"));
+        assertInstanceOf(WebClientResponseException.class, exception.getCause(), "Original exception should be kept as cause");
+    }
+
     // 测试用的具体实现类
     private static class TestAnimeFetchService extends AbstractJsonAnimeFetchService {
         public List<JsonNode> mockMediaList;
         public JsonNode mockSingleNode;
+        public List<JsonNode> mockSearchList;
         public boolean shouldThrowWebClientException = false;
         public boolean shouldThrowGenericException = false;
         public boolean shouldThrowWebClientExceptionForSingle = false;
         public boolean shouldThrowGenericExceptionForSingle = false;
+        public boolean shouldThrowWebClientExceptionForSearch = false;
 
         @Override
         protected Platform getPlatform() {
@@ -565,6 +599,20 @@ public class AbstractAnimeFetchServiceTest {
                 throw new RuntimeException("Generic error during single fetch");
             }
             return mockSingleNode;
+        }
+
+        @Override
+        protected List<JsonNode> searchMappingJson(String keyword) {
+            if (shouldThrowWebClientExceptionForSearch) {
+                throw WebClientResponseException.create(
+                        503,
+                        "Service Unavailable",
+                        null,
+                        "API error".getBytes(),
+                        null
+                );
+            }
+            return mockSearchList;
         }
     }
 }

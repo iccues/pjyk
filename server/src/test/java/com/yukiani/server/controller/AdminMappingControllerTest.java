@@ -12,6 +12,7 @@ import com.yukiani.server.repo.AnimeRepository;
 import com.yukiani.server.repo.MappingRepository;
 import com.yukiani.server.service.fetch.AbstractAnimeFetchService;
 import com.yukiani.server.service.fetch.FetchService;
+import com.yukiani.server.service.fetch.FetchedMapping;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -294,6 +296,65 @@ public class AdminMappingControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.code").value("ALREADY_EXISTS"));
+    }
+
+    @Test
+    public void testSearchMappings_ReturnsSearchDataWithExistingIds() throws Exception {
+        // 已关联、未关联和库中没有的三种条目
+        Anime anime = animeRepository.save(createAnime("葬送のフリーレン"));
+        Mapping linkedMapping = createMapping(Platform.Bangumi, "100");
+        linkedMapping.setAnime(anime);
+        linkedMapping = mappingRepository.save(linkedMapping);
+        Mapping unlinkedMapping = mappingRepository.save(createMapping(Platform.Bangumi, "200"));
+
+        AbstractAnimeFetchService mockFetchServiceImpl = mock(AbstractAnimeFetchService.class);
+        when(fetchService.getFetchService(Platform.Bangumi)).thenReturn(mockFetchServiceImpl);
+        when(mockFetchServiceImpl.search("葬送")).thenReturn(List.of(
+                createFetchedMapping("100", "葬送のフリーレン", 8.1),
+                createFetchedMapping("200", "葬送のフリーレン 第2期", 8.3),
+                createFetchedMapping("300", "葬送のフリーレン 特別編", null)
+        ));
+
+        // 关键词去掉首尾空白后再搜索
+        mockMvc.perform(get("/api/admin/mappings/search")
+                        .param("platform", "Bangumi")
+                        .param("keyword", " 葬送 "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data", hasSize(3)))
+                .andExpect(jsonPath("$.data[0].mappingId").value(linkedMapping.getMappingId()))
+                .andExpect(jsonPath("$.data[0].animeId").value(anime.getAnimeId()))
+                // 标题和评分取自搜索结果，不取库中数据
+                .andExpect(jsonPath("$.data[0].mappingInfo.title.titleNative").value("葬送のフリーレン"))
+                .andExpect(jsonPath("$.data[0].rawScore").value(8.1))
+                .andExpect(jsonPath("$.data[1].mappingId").value(unlinkedMapping.getMappingId()))
+                .andExpect(jsonPath("$.data[1].animeId").value(nullValue()))
+                .andExpect(jsonPath("$.data[2].mappingId").value(nullValue()))
+                .andExpect(jsonPath("$.data[2].platformKey.platformId").value("300"));
+
+        // 搜索不保存任何 Mapping
+        assertEquals(2, mappingRepository.count());
+    }
+
+    @Test
+    public void testSearchMappings_BlankKeyword() throws Exception {
+        mockMvc.perform(get("/api/admin/mappings/search")
+                        .param("platform", "Bangumi")
+                        .param("keyword", "  "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.code").value("INVALID_ARGUMENT"));
+
+        verify(fetchService, never()).getFetchService(any());
+    }
+
+    // 辅助方法：创建搜索结果
+    private FetchedMapping createFetchedMapping(String platformId, String titleNative, Double rawScore) {
+        AnimeTitles titles = new AnimeTitles();
+        titles.setTitleNative(titleNative);
+        MappingInfo mappingInfo = new MappingInfo(titles, "https://example.com/" + platformId + ".jpg",
+                LocalDate.of(2026, 1, 16));
+        return new FetchedMapping(platformId, mappingInfo, rawScore, 1000, 500L, 1000L);
     }
 
     // 辅助方法：创建测试用的 Anime

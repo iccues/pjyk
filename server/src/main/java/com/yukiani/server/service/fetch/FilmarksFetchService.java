@@ -20,7 +20,9 @@ import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,7 +38,10 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
             Pattern.compile("^(animes/[1-9][0-9]*/[1-9][0-9]*|movies/[1-9][0-9]*)$");
     private static final Pattern DATE_PATTERN = Pattern.compile("([0-9]{4})年([0-9]{2})月([0-9]{2})日");
 
-    /** 列表翻页之间的等待时间。 */
+    /** 带「アニメ」类型的电影卡片。 */
+    private static final String ANIME_MOVIE_CARD = ".js-cassette:has(a[href=\"/list/genre/61\"])";
+
+    /** 连续请求之间的等待时间。 */
     Duration requestInterval = Duration.ofMillis(2500);
 
     @Resource
@@ -61,23 +66,50 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
                 break;
             }
             Elements cards = doc.select(".js-cassette");
-            for (Element card : cards) {
-                FetchedMapping fetched = parseListCard(card);
-                if (fetched != null) {
-                    list.add(fetched);
-                }
-            }
+            list.addAll(parseCards(cards));
             if (cards.isEmpty() || doc.selectFirst("a[rel=next]") == null) {
                 break;
             }
-            try {
-                Thread.sleep(requestInterval);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Filmarks 翻页等待被中断", e);
-            }
+            waitInterval();
         }
         return list;
+    }
+
+    @Override
+    protected List<FetchedMapping> searchMappings(String keyword) {
+        Document animeDocument = fetchDocument("/search/animes?q={keyword}", keyword);
+        List<FetchedMapping> animes = animeDocument == null
+                ? List.of()
+                : parseCards(animeDocument.select(".js-cassette"));
+        waitInterval();
+        // 电影搜索结果包含真人电影，只保留动画
+        Document movieDocument = fetchDocument("/search/movies?q={keyword}", keyword);
+        List<FetchedMapping> movies = movieDocument == null
+                ? List.of()
+                : parseCards(movieDocument.select(ANIME_MOVIE_CARD));
+        return interleave(animes, movies);
+    }
+
+    /** 交替合并两个列表，较长列表的剩余部分接在末尾。 */
+    private static <T> List<T> interleave(List<T> first, List<T> second) {
+        List<T> merged = new ArrayList<>(first.size() + second.size());
+        for (int i = 0; i < Math.max(first.size(), second.size()); i++) {
+            if (i < first.size()) {
+                merged.add(first.get(i));
+            }
+            if (i < second.size()) {
+                merged.add(second.get(i));
+            }
+        }
+        return merged;
+    }
+
+    /** 解析作品卡片，跳过无法识别作品的卡片。 */
+    private List<FetchedMapping> parseCards(Elements cards) {
+        return cards.stream()
+                .map(this::parseListCard)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     private FetchedMapping parseListCard(Element card) {
@@ -91,7 +123,7 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
         MappingInfo info = createInfo(
                 card.select(".p-content-cassette__title").text(),
                 card.select(".p-content-cassette__jacket img").attr("src"),
-                parseDate(card.select(".p-content-cassette__other-info-title:contains(公開日) + span").text())
+                parseDate(card.select(".p-content-cassette__other-info-title:matches(^(公開日|上映日)：) + span").text())
         );
         // 卡片评分区的评分，不含下方短评
         Double rawScore = parseScore(card.select(".p-content-cassette__rate .c-rating__score").text());
@@ -134,17 +166,27 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
      *
      * @return 页面文档；响应体为空时返回 {@code null}
      */
-    private Document fetchDocument(String uri) {
+    private Document fetchDocument(String uriTemplate, Object... uriVariables) {
         String html = RetryUtil.executeWithRetry(
                 () -> filmarksWebClient.get()
-                        .uri(uri)
+                        .uri(uriTemplate, uriVariables)
                         .accept(MediaType.TEXT_HTML)
                         .retrieve()
                         .bodyToMono(String.class)
                         .block(),
-                "Filmarks.fetchDocument(uri=" + uri + ")"
+                "Filmarks.fetchDocument(uri=" + uriTemplate + ", variables=" + Arrays.toString(uriVariables) + ")"
         );
         return html == null ? null : Jsoup.parse(html);
+    }
+
+    /** 等待一个请求间隔。 */
+    private void waitInterval() {
+        try {
+            Thread.sleep(requestInterval);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Filmarks 请求等待被中断", e);
+        }
     }
 
     /** 解析 JSON 字符串；为空时返回 missing node。 */

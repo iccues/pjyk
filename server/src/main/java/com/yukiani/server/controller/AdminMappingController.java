@@ -4,9 +4,11 @@ import com.yukiani.server.common.Response;
 import com.yukiani.server.dto.admin.AdminMappingDTO;
 import com.yukiani.server.dto.admin.UpdateMappingAnimeRequest;
 import com.yukiani.server.entity.Mapping;
+import com.yukiani.server.entity.Platform;
 import com.yukiani.server.entity.PlatformKey;
 import com.yukiani.server.mapper.AdminAnimeMapper;
 import com.yukiani.server.service.MappingManageService;
+import com.yukiani.server.service.MappingManageService.MappingSearchResult;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -73,5 +75,18 @@ public class AdminMappingController {
         Mapping mapping = mappingManageService.createMapping(platformKey);
         AdminMappingDTO mappingDTO = adminAnimeMapper.toMappingDto(mapping);
         return Response.ok(mappingDTO);
+    }
+
+    /**
+     * 按关键词搜索平台条目，不保存。
+     *
+     * @param platform 搜索的平台
+     * @param keyword  搜索关键词
+     * @return 包含搜索结果的成功响应；无结果时列表为空
+     */
+    @GetMapping("/search")
+    public Response<List<MappingSearchResult>> searchMappings(@RequestParam Platform platform,
+                                                              @RequestParam String keyword) {
+        return Response.ok(mappingManageService.searchMappings(platform, keyword));
     }
 }
