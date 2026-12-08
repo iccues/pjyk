@@ -2,7 +2,10 @@ package com.yukiani.server.service;
 
 import com.yukiani.server.entity.Anime;
 import com.yukiani.server.entity.Mapping;
+import com.yukiani.server.entity.MappingInfo;
+import com.yukiani.server.entity.Platform;
 import com.yukiani.server.entity.PlatformKey;
+import com.yukiani.server.exception.FetchFailedException;
 import com.yukiani.server.exception.ResourceAlreadyExistsException;
 import com.yukiani.server.exception.ResourceNotFoundException;
 import com.yukiani.server.repo.AnimeRepository;
@@ -97,5 +100,46 @@ public class MappingManageService {
 
         AbstractAnimeFetchService fetchServiceImpl = fetchService.getFetchService(platformKey.getPlatform());
         return fetchServiceImpl.fetchAndSaveMapping(platformKey.getPlatformId());
+    }
+
+    /**
+     * 按关键词搜索平台条目，并带上库中已有的同一条目的 mappingId 和 animeId。
+     *
+     * @throws IllegalArgumentException 关键词为空时抛出
+     * @throws FetchFailedException     平台请求或数据处理失败时抛出
+     */
+    public List<MappingSearchResult> searchMappings(Platform platform, String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            throw new IllegalArgumentException("搜索关键词不能为空");
+        }
+        AbstractAnimeFetchService fetchServiceImpl = fetchService.getFetchService(platform);
+        return fetchServiceImpl.search(keyword.strip()).stream()
+                .map(fetched -> {
+                    PlatformKey platformKey = new PlatformKey(platform, fetched.platformId());
+                    Mapping existing = mappingRepository.findByPlatformKey(platformKey);
+                    return new MappingSearchResult(
+                            platformKey,
+                            fetched.rawScore(),
+                            fetched.info(),
+                            existing == null ? null : existing.getMappingId(),
+                            existing == null ? null : existing.getAnimeId()
+                    );
+                })
+                .toList();
+    }
+
+    /**
+     * 平台搜索结果。
+     *
+     * @param mappingId 库中已有的同一条目的 mappingId；没有时为 {@code null}
+     * @param animeId   库中已有的同一条目关联的 animeId；没有或未关联时为 {@code null}
+     */
+    public record MappingSearchResult(
+            PlatformKey platformKey,
+            Double rawScore,
+            MappingInfo mappingInfo,
+            Long mappingId,
+            Long animeId
+    ) {
     }
 }

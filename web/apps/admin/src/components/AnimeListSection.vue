@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Plus, Refresh } from "@element-plus/icons-vue";
+import { getAllPlatformConfigs } from "@pjyk-web/shared/config/platforms.ts";
 import { useQuery } from "@tanstack/vue-query";
 import { ElAlert, ElButton, ElInput, ElMessage, ElMessageBox, ElTag, vLoading } from "element-plus";
 import { storeToRefs } from "pinia";
@@ -10,6 +11,8 @@ import { deleteAnime, getAnimeList, updateAnime } from "@/api/anime";
 import AdminAnimeItem from "@/components/AdminAnimeItem.vue";
 import AnimeFormDialog from "@/components/AnimeFormDialog.vue";
 import FilterBar from "@/components/FilterBar.vue";
+import MappingSearchDialog from "@/components/MappingSearchDialog.vue";
+import { ANY_PLATFORM } from "@/constants/ui-options";
 import { useAdminListPageStore } from "@/stores/adminListPageStore.ts";
 import type { AdminAnime, ReviewStatus, Season } from "@/types/adminAnime";
 
@@ -22,22 +25,28 @@ const { applyMappingChange, addMappingToUnmapped, removeAnime } = useAdminListPa
 const dialogVisible = ref(false);
 const editingAnime = ref<AdminAnime | null>(null);
 
+const searchDialogVisible = ref(false);
+const searchingAnime = ref<AdminAnime | null>(null);
+const searchPlatform = ref("");
+
 const selectedReviewStatus = ref<ReviewStatus | "">("PENDING");
 const selectedYear = ref<number | null>(null);
 const selectedSeason = ref<Season | "">("");
+const selectedMissingPlatform = ref("");
 const searchKeyword = ref("");
 
 // --- 2. 数据加载与筛选 (TanStack Query) ---
 
-const { isFetching, isError, error, data, refetch } = useQuery({
+const { isFetching, isError, error, data, dataUpdatedAt, refetch } = useQuery({
   queryKey: ["admin-anime-list", selectedReviewStatus, selectedYear, selectedSeason],
   queryFn: ({ signal }) =>
     getAnimeList(selectedReviewStatus.value, selectedYear.value, selectedSeason.value, signal),
 });
 
+// 每次请求成功都用服务端数据覆盖本地列表
 watch(
-  data,
-  (newVal) => {
+  [data, dataUpdatedAt],
+  ([newVal]) => {
     if (newVal) animeList.value = structuredClone(toRaw(newVal));
   },
   { immediate: true },
@@ -67,10 +76,29 @@ const isAnimeMatch = (anime: AdminAnime, keyword: string) => {
   );
 };
 
+const platformNames = getAllPlatformConfigs().map((config) => config.name);
+
+const missingPlatformsOf = (anime: AdminAnime) =>
+  platformNames.filter(
+    (platform) => !anime.mappings.some((m) => m.platformKey.platform === platform),
+  );
+
+const isMissingPlatform = (anime: AdminAnime, platform: string) => {
+  const missingPlatforms = missingPlatformsOf(anime);
+  return platform === ANY_PLATFORM
+    ? missingPlatforms.length > 0
+    : missingPlatforms.includes(platform);
+};
+
 const filteredAnimeList = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase();
-  if (!keyword) return animeList.value;
-  return animeList.value.filter((anime) => isAnimeMatch(anime, keyword));
+  const missingPlatform = selectedMissingPlatform.value;
+  if (!keyword && !missingPlatform) return animeList.value;
+  return animeList.value.filter(
+    (anime) =>
+      (!keyword || isAnimeMatch(anime, keyword)) &&
+      (!missingPlatform || isMissingPlatform(anime, missingPlatform)),
+  );
 });
 
 // --- 3. 组件本地 UI 操作 ---
@@ -78,6 +106,17 @@ const filteredAnimeList = computed(() => {
 const handleEditAnime = (anime: AdminAnime | null) => {
   editingAnime.value = anime;
   dialogVisible.value = true;
+};
+
+// 优先预选筛选中的缺少平台，否则预选第一个缺少的平台
+const handleSearchMapping = (anime: AdminAnime) => {
+  const missingPlatforms = missingPlatformsOf(anime);
+  const filterPlatform = selectedMissingPlatform.value;
+  searchPlatform.value = missingPlatforms.includes(filterPlatform)
+    ? filterPlatform
+    : (missingPlatforms[0] ?? "");
+  searchingAnime.value = anime;
+  searchDialogVisible.value = true;
 };
 
 const handleDeleteAnime = async (animeId: number) => {
@@ -157,6 +196,7 @@ const handleUpdateReviewStatus = async (animeId: number, reviewStatus: ReviewSta
       v-model:selectedReviewStatus="selectedReviewStatus"
       v-model:selectedYear="selectedYear"
       v-model:selectedSeason="selectedSeason"
+      v-model:selectedMissingPlatform="selectedMissingPlatform"
     />
 
     <el-alert
@@ -183,6 +223,7 @@ const handleUpdateReviewStatus = async (animeId: number, reviewStatus: ReviewSta
             @mapping-add="applyMappingChange($event.data, anime.animeId)"
             @delete-anime="handleDeleteAnime"
             @edit-anime="handleEditAnime"
+            @search-mapping="handleSearchMapping"
             @update-review-status="handleUpdateReviewStatus"
           />
         </div>
@@ -191,5 +232,12 @@ const handleUpdateReviewStatus = async (animeId: number, reviewStatus: ReviewSta
 
     <!-- 动画表单对话框 -->
     <AnimeFormDialog v-model:visible="dialogVisible" :anime="editingAnime" />
+
+    <!-- 搜索映射对话框 -->
+    <MappingSearchDialog
+      v-model:visible="searchDialogVisible"
+      :anime="searchingAnime"
+      :initial-platform="searchPlatform"
+    />
   </div>
 </template>

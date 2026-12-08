@@ -116,6 +116,40 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
     @Resource
     WebClient aniListWebClient;
 
+    /** 季度、单条和搜索查询共用的 Media 字段。 */
+    private static final String MEDIA_FIELDS = """
+            id
+            title {
+              romaji
+              english
+              native
+            }
+            coverImage {
+              extraLarge
+              large
+              medium
+              color
+            }
+            averageScore
+            popularity
+            stats {
+              scoreDistribution {
+                amount
+              }
+            }
+            startDate {
+              year
+              month
+              day
+            }
+            idMal
+            seasonYear
+            season
+            """;
+
+    /** 关键词搜索返回的最大记录数。 */
+    final int searchLimit = 20;
+
     JsonNode fetchPage(int year, Season season, int page) {
         String query = """
                 query ($seasonYear: Int, $season: MediaSeason, $page: Int) {
@@ -124,36 +158,10 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
                       hasNextPage
                     }
                     media(seasonYear: $seasonYear, season: $season, type: ANIME, isAdult: false) {
-                      id
-                      title {
-                        romaji
-                        english
-                        native
-                      }
-                      coverImage {
-                        extraLarge
-                        large
-                        medium
-                        color
-                      }
-                      averageScore
-                      popularity
-                      stats {
-                        scoreDistribution {
-                          amount
-                        }
-                      }
-                      startDate {
-                        year
-                        month
-                        day
-                      }
-                      idMal
-                      seasonYear
-                      season
+                      %s
                     }
                   }
-                }""";
+                }""".formatted(MEDIA_FIELDS);
 
         Map<String, Object> variables = season != null
                 ? Map.of("seasonYear", year, "page", page, "season", season.name())
@@ -185,35 +193,9 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
         String query = """
                 query ($id: Int) {
                   Media(id: $id, type: ANIME) {
-                    id
-                    title {
-                      romaji
-                      english
-                      native
-                    }
-                    coverImage {
-                      extraLarge
-                      large
-                      medium
-                      color
-                    }
-                    averageScore
-                    popularity
-                    stats {
-                      scoreDistribution {
-                        amount
-                      }
-                    }
-                    startDate {
-                      year
-                      month
-                      day
-                    }
-                    idMal
-                    seasonYear
-                    season
+                    %s
                   }
-                }""";
+                }""".formatted(MEDIA_FIELDS);
 
         Map<String, Object> variables = Map.of("id", Integer.parseInt(platformId));
 
@@ -236,5 +218,37 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
         }
 
         return result.path("data").path("Media");
+    }
+
+    @Override
+    protected List<JsonNode> searchMappingJson(String keyword) {
+        String query = """
+                query ($search: String, $perPage: Int) {
+                  Page(perPage: $perPage) {
+                    media(search: $search, type: ANIME, isAdult: false) {
+                      %s
+                    }
+                  }
+                }""".formatted(MEDIA_FIELDS);
+
+        Map<String, Object> requestBody = Map.of(
+                "query", query,
+                "variables", Map.of("search", keyword, "perPage", searchLimit)
+        );
+
+        JsonNode result = RetryUtil.executeWithRetry(
+                () -> aniListWebClient.post()
+                        .bodyValue(requestBody)
+                        .retrieve()
+                        .bodyToMono(JsonNode.class)
+                        .block(),
+                String.format("AniList.search(keyword=%s)", keyword)
+        );
+
+        List<JsonNode> list = new ArrayList<>();
+        if (result != null) {
+            result.path("data").path("Page").path("media").forEach(list::add);
+        }
+        return list;
     }
 }

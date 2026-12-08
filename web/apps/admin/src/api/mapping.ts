@@ -1,6 +1,6 @@
 import type { PlatformKey } from "@pjyk-web/shared/types/platformKey.ts";
 
-import type { AdminMapping } from "@/types/adminAnime";
+import type { AdminMapping, MappingSearchResult } from "@/types/adminAnime";
 
 import adminClient from "./request";
 
@@ -36,6 +36,23 @@ export async function updateMappingAnime(
  */
 export async function createMapping(platformKey: PlatformKey): Promise<AdminMapping> {
   const response = await adminClient.post<AdminMapping>("/api/admin/mappings", platformKey);
+  return response.data;
+}
+
+/**
+ * 按关键词搜索平台条目，不保存
+ * @param platform 平台名称
+ * @param keyword 搜索关键词
+ */
+export async function searchMappings(
+  platform: string,
+  keyword: string,
+  signal?: AbortSignal,
+): Promise<MappingSearchResult[]> {
+  const response = await adminClient.get<MappingSearchResult[]>("/api/admin/mappings/search", {
+    params: { platform, keyword },
+    signal,
+  });
   return response.data;
 }
 

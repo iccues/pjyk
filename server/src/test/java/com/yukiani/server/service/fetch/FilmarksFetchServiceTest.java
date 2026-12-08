@@ -103,6 +103,17 @@ class FilmarksFetchServiceTest {
             case "https://filmarks.com/list-anime/release_year/2025?page=2" ->
                     listCard(1002, 2002, "夏番", "2025年07月03日", "-", 10, 90)
                             + listCard(1003, 2003, "秋番", "2025年10月04日", "4.0", 800, 400);
+            // 关键词：薬屋のひとりごと
+            case "https://filmarks.com/search/animes?q=%E8%96%AC%E5%B1%8B%E3%81%AE%E3%81%B2%E3%81%A8%E3%82%8A%E3%81%94%E3%81%A8" ->
+                    listCard(3964, 5360, "薬屋のひとりごと 第1期", "2023年10月21日", "4.2", 41532, 9000)
+                            + "<div class='js-cassette'>无 ID 卡片</div>"
+                            + listCard(3964, 5997, "薬屋のひとりごと 第2期", "2025年01月10日", "4.1", 21819, 8828);
+            case "https://filmarks.com/search/movies?q=%E8%96%AC%E5%B1%8B%E3%81%AE%E3%81%B2%E3%81%A8%E3%82%8A%E3%81%94%E3%81%A8" ->
+                    movieCard(125549, "劇場版 薬屋のひとりごと 亡妃の秘宝", "2026年12月11日", "-", 43, 100, "/list/genre/61")
+                            + movieCard(74666, "台湾、独り言", "2017年03月04日", "3.5", 162, 50, "/list/genre/12");
+            // 关键词：A&B，结果为空
+            case "https://filmarks.com/search/animes?q=A%26B",
+                 "https://filmarks.com/search/movies?q=A%26B" -> "<html>該当する作品はありません</html>";
             default -> throw new AssertionError("意外的请求 URL: " + url);
         };
     }
@@ -120,6 +131,22 @@ class FilmarksFetchServiceTest {
                   <div class="p-content-cassette__reviews"><div class="c-rating__score">5.0</div></div>
                 </div>
                 """.formatted(seriesId, seasonId, marks, seriesId, seasonId, clips, title, date, score, seriesId, seasonId);
+    }
+
+    /** 生成电影搜索结果卡片，genreHref 为卡片中的类型链接。 */
+    private static String movieCard(int movieId, String title, String date, String score, int marks, int clips,
+                                    String genreHref) {
+        return """
+                <div class="js-cassette"
+                     data-mark='{"movie_id":%d,"count":%d}'
+                     data-clip='{"movie_id":%d,"count":%d}'>
+                  <div class="p-content-cassette__jacket"><img src="https://example.com/movie-thumb.jpg"></div>
+                  <h3 class="p-content-cassette__title">%s</h3>
+                  <h4 class="p-content-cassette__other-info-title">上映日：</h4><span>%s</span>
+                  <h4 class="p-content-cassette__genre-title">ジャンル：</h4><a href="%s">ジャンル</a>
+                  <div class="p-content-cassette__rate"><div class="c-rating__score">%s</div></div>
+                </div>
+                """.formatted(movieId, marks, movieId, clips, title, date, genreHref, score);
     }
 
     /** 生成详情页：其他作品的按钮在前，头部区域只有当前作品的按钮。 */
@@ -239,6 +266,34 @@ class FilmarksFetchServiceTest {
                 "animes/1002/2002",
                 "animes/1003/2003"
         ), ids);
+    }
+
+    @Test
+    void search_InterleavesAnimeSeriesAndAnimeMovies() {
+        List<FetchedMapping> results = service.search("薬屋のひとりごと");
+
+        // 跳过无 ID 卡片和非アニメ类型的电影，动画和电影交替排列，多出的动画接在末尾
+        assertEquals(List.of("animes/3964/5360", "movies/125549", "animes/3964/5997"),
+                results.stream().map(FetchedMapping::platformId).toList());
+
+        FetchedMapping series = results.get(0);
+        assertEquals("薬屋のひとりごと 第1期", series.info().getTitle().getTitleNative());
+        assertEquals(LocalDate.of(2023, 10, 21), series.info().getStartDate());
+        assertEquals(4.2, series.rawScore());
+
+        FetchedMapping movie = results.get(1);
+        assertEquals("劇場版 薬屋のひとりごと 亡妃の秘宝", movie.info().getTitle().getTitleNative());
+        // 电影卡片的日期标签为「上映日」
+        assertEquals(LocalDate.of(2026, 12, 11), movie.info().getStartDate());
+        assertNull(movie.rawScore());
+        assertEquals(143.0, movie.rawPopularity());
+
+        verify(mappingRepoService, never()).saveOrUpdate(any());
+    }
+
+    @Test
+    void search_EncodesKeywordAsQueryValue() {
+        assertTrue(service.search("A&B").isEmpty());
     }
 
     @ParameterizedTest

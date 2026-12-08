@@ -84,6 +84,13 @@ public abstract class AbstractJsonAnimeFetchService extends AbstractAnimeFetchSe
      */
     protected abstract JsonNode fetchSingleMappingJson(String platformId);
 
+    /**
+     * 按关键词搜索平台数据。
+     *
+     * @return 搜索结果第一页的平台数据；没有结果时为空列表
+     */
+    protected abstract List<JsonNode> searchMappingJson(String keyword);
+
     @Override
     protected List<FetchedMapping> fetchMappings(int year, Season season) {
         return fetchMappingJson(year, season).stream()
@@ -95,6 +102,13 @@ public abstract class AbstractJsonAnimeFetchService extends AbstractAnimeFetchSe
     protected FetchedMapping fetchSingleMapping(String platformId) {
         JsonNode jsonNode = fetchSingleMappingJson(platformId);
         return jsonNode == null ? null : toFetchedMapping(jsonNode);
+    }
+
+    @Override
+    protected List<FetchedMapping> searchMappings(String keyword) {
+        return searchMappingJson(keyword).stream()
+                .map(this::toFetchedMapping)
+                .toList();
     }
 
     /** 用各 extract 方法的结果构造 {@link FetchedMapping}。 */

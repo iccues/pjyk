@@ -112,7 +112,7 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
         page.path("data").forEach(jsonNode -> {
             JsonNode node = jsonNode.path("node");
             String mediaType = node.path("media_type").asString();
-            // Season API 也会返回 music 和 pv，此类条目不参与动画主数据聚合。
+            // 季度和搜索接口也会返回 music 和 pv，此类条目不参与动画主数据聚合。
             if ("music".equals(mediaType) || "pv".equals(mediaType)) {
                 return;
             }
@@ -123,15 +123,22 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
     @Resource
     WebClient myAnimeListWebClient;
 
+    /** 季度、单条和搜索请求共用的返回字段。 */
+    private static final String FIELDS =
+            "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,num_list_users,media_type";
+
     /** MyAnimeList 单次请求的最大记录数。 */
     final int pageSize = 100;
+
+    /** 关键词搜索返回的最大记录数。 */
+    final int searchLimit = 20;
 
     JsonNode fetchPage(int year, Season season, int page) {
         return RetryUtil.executeWithRetry(
                 () -> myAnimeListWebClient.get()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/anime/season/{year}/{season}")
-                                .queryParam("fields", "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,num_list_users,media_type")
+                                .queryParam("fields", FIELDS)
                                 .queryParam("limit", pageSize)
                                 .queryParam("offset", page * pageSize)
                                 .build(year, season.toLowerName()))
@@ -148,12 +155,35 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
                 () -> myAnimeListWebClient.get()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/anime/{anime_id}")
-                                .queryParam("fields", "id,alternative_titles,main_picture,start_date,mean,num_scoring_users,num_list_users,media_type")
+                                .queryParam("fields", FIELDS)
                                 .build(platformId))
                         .retrieve()
                         .bodyToMono(JsonNode.class)
                         .block(),
                 String.format("MyAnimeList.fetchSingle(platformId=%s)", platformId)
         );
+    }
+
+    @Override
+    protected List<JsonNode> searchMappingJson(String keyword) {
+        JsonNode result = RetryUtil.executeWithRetry(
+                () -> myAnimeListWebClient.get()
+                        .uri(uriBuilder -> uriBuilder
+                                .path("/anime")
+                                .queryParam("q", "{keyword}")
+                                .queryParam("fields", FIELDS)
+                                .queryParam("limit", searchLimit)
+                                .build(keyword))
+                        .retrieve()
+                        .bodyToMono(JsonNode.class)
+                        .block(),
+                String.format("MyAnimeList.search(keyword=%s)", keyword)
+        );
+
+        List<JsonNode> list = new ArrayList<>();
+        if (result != null) {
+            extractMediaItems(result, list);
+        }
+        return list;
     }
 }

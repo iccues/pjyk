@@ -103,6 +103,34 @@ public abstract class AbstractAnimeFetchService {
     protected abstract FetchedMapping fetchSingleMapping(String platformId);
 
     /**
+     * 按关键词搜索并解析平台条目。
+     *
+     * @return 搜索结果第一页的解析结果；没有结果时为空列表
+     */
+    protected abstract List<FetchedMapping> searchMappings(String keyword);
+
+    /**
+     * 按关键词搜索平台条目，只解析不保存，跳过缺少 platformId 的结果。
+     *
+     * @throws FetchFailedException 平台请求或数据处理失败时抛出
+     */
+    public List<FetchedMapping> search(String keyword) {
+        try {
+            return searchMappings(keyword).stream()
+                    .filter(fetched -> fetched.platformId() != null)
+                    .toList();
+        } catch (WebClientResponseException e) {
+            log.warn("Failed to search {} for keyword={}: {} {}",
+                    getPlatform(), keyword, e.getStatusCode(), e.getResponseBodyAsString());
+            throw new FetchFailedException(getPlatform(), "keyword=" + keyword, e);
+        } catch (Exception e) {
+            log.error("Unexpected error searching {} for keyword={}: {}",
+                    getPlatform(), keyword, e.getMessage());
+            throw new FetchFailedException(getPlatform(), "keyword=" + keyword, e);
+        }
+    }
+
+    /**
      * 从解析结果构造 Mapping 并计算归一化指标，不做校验也不保存。
      *
      * <p>platformId 和开播日期可能为 {@code null}，由调用方按需检查后再保存。</p>
