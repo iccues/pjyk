@@ -29,15 +29,16 @@ const searchKeyword = ref("");
 
 // --- 2. 数据加载与筛选 (TanStack Query) ---
 
-const { isFetching, isError, error, data, refetch } = useQuery({
+const { isFetching, isError, error, data, dataUpdatedAt, refetch } = useQuery({
   queryKey: ["admin-anime-list", selectedReviewStatus, selectedYear, selectedSeason],
   queryFn: ({ signal }) =>
     getAnimeList(selectedReviewStatus.value, selectedYear.value, selectedSeason.value, signal),
 });
 
+// 每次请求成功都用服务端数据覆盖本地列表
 watch(
-  data,
-  (newVal) => {
+  [data, dataUpdatedAt],
+  ([newVal]) => {
     if (newVal) animeList.value = structuredClone(toRaw(newVal));
   },
   { immediate: true },

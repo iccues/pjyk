@@ -23,14 +23,15 @@ const searchDialogVisible = ref(false);
 
 // --- 2. 数据加载 (TanStack Query) ---
 
-const { isFetching, isError, error, data, refetch } = useQuery({
+const { isFetching, isError, error, data, dataUpdatedAt, refetch } = useQuery({
   queryKey: ["admin-mapping-list"],
   queryFn: ({ signal }) => getUnlinkedMappings(signal),
 });
 
+// 每次请求成功都用服务端数据覆盖本地列表
 watch(
-  data,
-  (newVal) => {
+  [data, dataUpdatedAt],
+  ([newVal]) => {
     if (newVal) mappingList.value = structuredClone(toRaw(newVal));
   },
   { immediate: true },
