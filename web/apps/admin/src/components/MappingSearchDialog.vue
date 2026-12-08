@@ -44,8 +44,9 @@ let searchController: AbortController | null = null;
 
 const dialogTitle = computed(() => {
   if (!props.anime) return "搜索添加映射";
-  const { titleCn, titleNative } = props.anime.title;
-  return `搜索映射：${titleCn || titleNative}`;
+  const { title, startDate } = props.anime;
+  const name = title.titleCn || title.titleNative;
+  return startDate ? `搜索映射：${name}（${startDate}）` : `搜索映射：${name}`;
 });
 
 const handleSearch = async () => {
@@ -91,14 +92,14 @@ const handlePlatformChange = () => {
   if (keyword.value.trim()) handleSearch();
 };
 
-const handleAdd = async (result: MappingSearchResult) => {
+const handleAdd = async (result: MappingSearchResult, linkToAnime: boolean) => {
   const { platformId } = result.platformKey;
   pendingPlatformIds.value.add(platformId);
   try {
     const newMapping = await createMapping(result.platformKey);
     addMappingToUnmapped(newMapping);
     result.mappingId = newMapping.mappingId;
-    if (props.anime) {
+    if (linkToAnime && props.anime) {
       // 关联到当前动画，失败时留在未关联映射中
       await applyMappingChange(newMapping, props.anime.animeId);
       result.animeId = newMapping.animeId;
@@ -219,7 +220,7 @@ const handleClose = () => {
             <span class="mb-0.5 text-[10px] leading-tight text-gray-500">评分</span>
             <span class="text-xs font-semibold text-amber-500">{{ result.rawScore ?? "-" }}</span>
           </div>
-          <div class="flex w-32 shrink-0 justify-end">
+          <div class="flex w-40 shrink-0 justify-end">
             <el-tag v-if="anime && result.animeId === anime.animeId" type="success" size="small">
               已关联本动画
             </el-tag>
@@ -239,15 +240,25 @@ const handleClose = () => {
             <el-tag v-else-if="result.mappingId != null" type="warning" size="small">
               已在未关联映射中
             </el-tag>
-            <el-button
-              v-else
-              type="primary"
-              size="small"
-              :loading="pendingPlatformIds.has(result.platformKey.platformId)"
-              @click="handleAdd(result)"
-            >
-              {{ anime ? "添加并关联" : "添加" }}
-            </el-button>
+            <template v-else>
+              <el-button
+                v-if="anime"
+                size="small"
+                :loading="pendingPlatformIds.has(result.platformKey.platformId)"
+                title="只添加到未关联映射"
+                @click="handleAdd(result, false)"
+              >
+                仅添加
+              </el-button>
+              <el-button
+                type="primary"
+                size="small"
+                :loading="pendingPlatformIds.has(result.platformKey.platformId)"
+                @click="handleAdd(result, true)"
+              >
+                {{ anime ? "添加并关联" : "添加" }}
+              </el-button>
+            </template>
           </div>
         </div>
       </div>

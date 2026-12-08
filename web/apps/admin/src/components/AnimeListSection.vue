@@ -90,15 +90,30 @@ const isMissingPlatform = (anime: AdminAnime, platform: string) => {
     : missingPlatforms.includes(platform);
 };
 
+const matchesFilters = (anime: AdminAnime, keyword: string, missingPlatform: string) =>
+  (!keyword || isAnimeMatch(anime, keyword)) &&
+  (!missingPlatform || isMissingPlatform(anime, missingPlatform));
+
+// 切换关键词、缺少平台筛选或重新加载列表时，记下不符合条件的动画
+const excludedAnimeIds = ref(new Set<number>());
+
+watch(
+  [searchKeyword, selectedMissingPlatform, animeList],
+  ([rawKeyword, missingPlatform, list]) => {
+    const keyword = rawKeyword.trim().toLowerCase();
+    excludedAnimeIds.value = new Set(
+      list
+        .filter((anime) => !matchesFilters(anime, keyword, missingPlatform))
+        .map((anime) => anime.animeId),
+    );
+  },
+  { immediate: true },
+);
+
 const filteredAnimeList = computed(() => {
-  const keyword = searchKeyword.value.trim().toLowerCase();
-  const missingPlatform = selectedMissingPlatform.value;
-  if (!keyword && !missingPlatform) return animeList.value;
-  return animeList.value.filter(
-    (anime) =>
-      (!keyword || isAnimeMatch(anime, keyword)) &&
-      (!missingPlatform || isMissingPlatform(anime, missingPlatform)),
-  );
+  const excluded = excludedAnimeIds.value;
+  if (excluded.size === 0) return animeList.value;
+  return animeList.value.filter((anime) => !excluded.has(anime.animeId));
 });
 
 // --- 3. 组件本地 UI 操作 ---
