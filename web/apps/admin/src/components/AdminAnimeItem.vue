@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ArrowDown, Delete, Edit } from "@element-plus/icons-vue";
+import { ArrowDown, Delete, Edit, Search } from "@element-plus/icons-vue";
+import { getAllPlatformConfigs } from "@pjyk-web/shared/config/platforms.ts";
 import { ElButton, ElCollapseTransition, ElIcon, ElImage, ElOption, ElSelect } from "element-plus";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { VueDraggable, type DraggableEvent } from "vue-draggable-plus";
 
 import type { AdminAnime, AdminMapping, ReviewStatus } from "@/types/adminAnime";
@@ -16,8 +17,16 @@ const emit = defineEmits<{
   mappingAdd: [evt: DraggableEvent<AdminMapping>];
   deleteAnime: [animeId: number];
   editAnime: [anime: AdminAnime];
+  searchMapping: [anime: AdminAnime];
   updateReviewStatus: [animeId: number, reviewStatus: ReviewStatus];
 }>();
+
+// 是否还有未关联的平台
+const hasMissingPlatform = computed(() =>
+  getAllPlatformConfigs().some(
+    (config) => !props.anime.mappings.some((m) => m.platformKey.platform === config.name),
+  ),
+);
 
 const isExpanded = ref(false);
 
@@ -33,6 +42,11 @@ const handleDelete = (event: Event) => {
 const handleEdit = (event: Event) => {
   event.stopPropagation();
   emit("editAnime", props.anime);
+};
+
+const handleSearchMapping = (event: Event) => {
+  event.stopPropagation();
+  emit("searchMapping", props.anime);
 };
 
 // 审核状态选项
@@ -98,7 +112,15 @@ const handleReviewStatusChange = (newStatus: ReviewStatus) => {
           />
         </el-select>
       </div>
-      <div class="flex w-[100px] shrink-0 items-center justify-center gap-1">
+      <div class="flex w-[130px] shrink-0 items-center justify-end gap-1">
+        <el-button
+          v-if="hasMissingPlatform"
+          size="small"
+          :icon="Search"
+          circle
+          @click="handleSearchMapping"
+          title="搜索缺少的平台"
+        />
         <el-button
           type="primary"
           size="small"

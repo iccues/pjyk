@@ -13,15 +13,23 @@ import {
   ElTag,
   vLoading,
 } from "element-plus";
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 
-import { createMapping, searchMappings } from "@/api/mapping";
+import { createMapping, searchMappings, updateMappingAnime } from "@/api/mapping";
 import { useAdminListPageStore } from "@/stores/adminListPageStore";
-import type { MappingSearchResult } from "@/types/adminAnime";
+import type { AdminAnime, MappingSearchResult } from "@/types/adminAnime";
+
+const props = defineProps<{
+  /** 从动画打开时传入，添加的映射直接关联到这部动画 */
+  anime?: AdminAnime | null;
+  /** 从动画打开时预选的平台 */
+  initialPlatform?: string;
+}>();
 
 const visible = defineModel<boolean>("visible", { required: true });
 
-const { addMappingToUnmapped } = useAdminListPageStore();
+const { addMappingToAnime, addMappingToUnmapped, applyMappingChange, removeMappingFromUnmapped } =
+  useAdminListPageStore();
 
 const platformOptions = getAllPlatformConfigs().map((config) => config.name);
 
@@ -30,9 +38,15 @@ const keyword = ref("");
 const results = ref<MappingSearchResult[]>([]);
 const searched = ref(false);
 const searching = ref(false);
-const addingPlatformIds = ref(new Set<string>());
+const pendingPlatformIds = ref(new Set<string>());
 
 let searchController: AbortController | null = null;
+
+const dialogTitle = computed(() => {
+  if (!props.anime) return "搜索添加映射";
+  const { titleCn, titleNative } = props.anime.title;
+  return `搜索映射：${titleCn || titleNative}`;
+});
 
 const handleSearch = async () => {
   const trimmedKeyword = keyword.value.trim();
@@ -63,18 +77,57 @@ const handleSearch = async () => {
   }
 };
 
+// 从动画打开时，用预选平台和动画标题立即搜索
+watch(visible, (isVisible) => {
+  if (!isVisible || !props.anime) return;
+  const { titleNative, titleCn, titleRomaji, titleEn } = props.anime.title;
+  if (props.initialPlatform) platform.value = props.initialPlatform;
+  keyword.value = titleNative || titleCn || titleRomaji || titleEn || "";
+  if (keyword.value) handleSearch();
+});
+
+// 切换平台时用当前关键词重新搜索
+const handlePlatformChange = () => {
+  if (keyword.value.trim()) handleSearch();
+};
+
 const handleAdd = async (result: MappingSearchResult) => {
   const { platformId } = result.platformKey;
-  addingPlatformIds.value.add(platformId);
+  pendingPlatformIds.value.add(platformId);
   try {
     const newMapping = await createMapping(result.platformKey);
     addMappingToUnmapped(newMapping);
     result.mappingId = newMapping.mappingId;
-    ElMessage.success("已添加到未关联映射");
+    if (props.anime) {
+      // 关联到当前动画，失败时留在未关联映射中
+      await applyMappingChange(newMapping, props.anime.animeId);
+      result.animeId = newMapping.animeId;
+    } else {
+      ElMessage.success("已添加到未关联映射");
+    }
   } catch (e) {
     ElMessage.error("添加失败: " + (e instanceof Error ? e.message : "未知错误"));
   } finally {
-    addingPlatformIds.value.delete(platformId);
+    pendingPlatformIds.value.delete(platformId);
+  }
+};
+
+// 把库中已有的未关联映射关联到当前动画
+const handleLink = async (result: MappingSearchResult) => {
+  if (!props.anime || result.mappingId == null) return;
+  const { animeId } = props.anime;
+  const { platformId } = result.platformKey;
+  pendingPlatformIds.value.add(platformId);
+  try {
+    const linkedMapping = await updateMappingAnime(result.mappingId, animeId);
+    removeMappingFromUnmapped(linkedMapping.mappingId);
+    addMappingToAnime(animeId, linkedMapping);
+    result.animeId = animeId;
+    ElMessage.success("映射关联成功");
+  } catch (e) {
+    ElMessage.error("关联失败: " + (e instanceof Error ? e.message : "未知错误"));
+  } finally {
+    pendingPlatformIds.value.delete(platformId);
   }
 };
 
@@ -101,9 +154,14 @@ const handleClose = () => {
 </script>
 
 <template>
-  <el-dialog :model-value="visible" title="搜索添加映射" width="760px" @close="handleClose">
+  <el-dialog :model-value="visible" :title="dialogTitle" width="760px" @close="handleClose">
     <div class="flex items-center gap-2">
-      <el-select v-model="platform" placeholder="平台" style="width: 140px">
+      <el-select
+        v-model="platform"
+        placeholder="平台"
+        style="width: 140px"
+        @change="handlePlatformChange"
+      >
         <el-option v-for="name in platformOptions" :key="name" :label="name" :value="name" />
       </el-select>
       <el-input
@@ -162,9 +220,22 @@ const handleClose = () => {
             <span class="text-xs font-semibold text-amber-500">{{ result.rawScore ?? "-" }}</span>
           </div>
           <div class="flex w-32 shrink-0 justify-end">
-            <el-tag v-if="result.animeId != null" type="info" size="small">
+            <el-tag v-if="anime && result.animeId === anime.animeId" type="success" size="small">
+              已关联本动画
+            </el-tag>
+            <el-tag v-else-if="result.animeId != null" type="info" size="small">
               已关联动画 #{{ result.animeId }}
             </el-tag>
+            <el-button
+              v-else-if="anime && result.mappingId != null"
+              type="warning"
+              size="small"
+              :loading="pendingPlatformIds.has(result.platformKey.platformId)"
+              title="已在未关联映射中"
+              @click="handleLink(result)"
+            >
+              关联
+            </el-button>
             <el-tag v-else-if="result.mappingId != null" type="warning" size="small">
               已在未关联映射中
             </el-tag>
@@ -172,10 +243,10 @@ const handleClose = () => {
               v-else
               type="primary"
               size="small"
-              :loading="addingPlatformIds.has(result.platformKey.platformId)"
+              :loading="pendingPlatformIds.has(result.platformKey.platformId)"
               @click="handleAdd(result)"
             >
-              添加
+              {{ anime ? "添加并关联" : "添加" }}
             </el-button>
           </div>
         </div>

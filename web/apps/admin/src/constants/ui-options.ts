@@ -40,3 +40,17 @@ export const PLATFORM_OPTIONS: SelectOption<string>[] = [
   { label: "MyAnimeList", value: "MyAnimeList" },
   { label: "Filmarks", value: "Filmarks" },
 ];
+
+/**
+ * 缺少平台筛选中「任意平台」的取值，表示至少缺少一个平台
+ */
+export const ANY_PLATFORM = "ANY";
+
+/**
+ * 缺少平台筛选选项
+ */
+export const MISSING_PLATFORM_OPTIONS: SelectOption<string>[] = [
+  { label: "全部", value: "" },
+  { label: "任意平台", value: ANY_PLATFORM },
+  ...PLATFORM_OPTIONS.filter((option) => option.value),
+];
