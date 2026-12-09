@@ -31,7 +31,8 @@ def get_score_data() -> pandas.DataFrame:
         a.anime_id,
         MAX(CASE WHEN m.platform = 'Bangumi' THEN m.raw_score END) as bangumi,
         MAX(CASE WHEN m.platform = 'AniList' THEN m.raw_score END) as anilist,
-        MAX(CASE WHEN m.platform = 'MyAnimeList' THEN m.raw_score END) as myanimelist
+        MAX(CASE WHEN m.platform = 'MyAnimeList' THEN m.raw_score END) as myanimelist,
+        MAX(CASE WHEN m.platform = 'Filmarks' THEN m.raw_score END) as filmarks
     FROM anime a
     JOIN mapping m ON a.anime_id = m.anime_id
     WHERE a.review_status = 'APPROVED'
@@ -47,7 +48,8 @@ def get_popularity_data() -> pandas.DataFrame:
         a.anime_id,
         MAX(CASE WHEN m.platform = 'Bangumi' THEN m.raw_popularity END) as bangumi,
         MAX(CASE WHEN m.platform = 'AniList' THEN m.raw_popularity END) as anilist,
-        MAX(CASE WHEN m.platform = 'MyAnimeList' THEN m.raw_popularity END) as myanimelist
+        MAX(CASE WHEN m.platform = 'MyAnimeList' THEN m.raw_popularity END) as myanimelist,
+        MAX(CASE WHEN m.platform = 'Filmarks' THEN m.raw_popularity END) as filmarks
     FROM anime a
     JOIN mapping m ON a.anime_id = m.anime_id
     WHERE a.review_status = 'APPROVED'
