@@ -69,11 +69,6 @@ public class MyAnimeListFetchService extends AbstractJsonAnimeFetchService {
     }
 
     @Override
-    protected double extractRawPopularity(JsonNode jsonNode) {
-        return jsonNode.path("num_scoring_users").asDouble();
-    }
-
-    @Override
     protected Long extractRatingCount(JsonNode jsonNode) {
         return longOrNull(jsonNode.path("num_scoring_users"));
     }

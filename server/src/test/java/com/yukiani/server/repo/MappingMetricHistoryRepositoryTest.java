@@ -75,6 +75,6 @@ class MappingMetricHistoryRepositoryTest {
     }
 
     private MappingMetricHistory save(Platform platform, String id, Instant time, Double score) {
-        return repository.saveAndFlush(new MappingMetricHistory(new PlatformKey(platform, id), score, null, null, null, time));
+        return repository.saveAndFlush(new MappingMetricHistory(new PlatformKey(platform, id), score, null, null, time));
     }
 }

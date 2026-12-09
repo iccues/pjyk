@@ -53,16 +53,16 @@ public class MetricService {
 
 
     /**
-     * 按平台权重累加有效的归一化热度。
+     * 按平台权重累加有效的平台热度。
      */
     @Transactional
     public void calculatePopularity(Anime anime) {
         double totalPopularity = 0.0;
         for (Mapping mapping : anime.getMappings()) {
-            Double normalizedPopularity = mapping.getNormalizedPopularity();
-            if (normalizedPopularity != null && normalizedPopularity > 0) {
+            Double popularity = mapping.getPopularity();
+            if (popularity != null && popularity > 0) {
                 double weight = getPopularityWeight(mapping.getPlatformKey().getPlatform());
-                totalPopularity += normalizedPopularity * weight;
+                totalPopularity += popularity * weight;
             }
         }
         anime.setPopularity(totalPopularity);

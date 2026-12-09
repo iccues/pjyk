@@ -242,15 +242,15 @@ public class MetricServiceTest {
 
         Mapping bangumi = new Mapping();
         bangumi.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
-        bangumi.setNormalizedPopularity(1000.0);
+        bangumi.setPopularity(1000.0);
 
         Mapping anilist = new Mapping();
         anilist.setPlatformKey(new PlatformKey(Platform.AniList, null));
-        anilist.setNormalizedPopularity(1000.0);
+        anilist.setPopularity(1000.0);
 
         Mapping mal = new Mapping();
         mal.setPlatformKey(new PlatformKey(Platform.MyAnimeList, null));
-        mal.setNormalizedPopularity(1000.0);
+        mal.setPopularity(1000.0);
 
         anime.addMapping(bangumi);
         anime.addMapping(anilist);

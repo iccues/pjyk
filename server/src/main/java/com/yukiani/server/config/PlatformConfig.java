@@ -7,10 +7,10 @@ import lombok.Data;
  */
 @Data
 public class PlatformConfig {
-    /** 归一化热度在综合热度中的权重；默认 0，不参与计算。 */
+    /** 平台热度在综合热度中的权重；默认 0，不参与计算。 */
     private double popularityWeight = 0;
 
-    /** 热度归一化基准，原始热度等于该值时归一化为 10000；未配置或非正数时不计算归一化热度。 */
+    /** 关注人数中位数，关注人数等于该值时热度为 10000；未配置或非正数时不计算热度。 */
     private Double popularityMedian;
 
     /** 归一化评分在综合评分中的权重；默认 0，不参与计算。 */

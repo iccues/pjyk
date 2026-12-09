@@ -354,7 +354,7 @@ public class AdminMappingControllerTest {
         titles.setTitleNative(titleNative);
         MappingInfo mappingInfo = new MappingInfo(titles, "https://example.com/" + platformId + ".jpg",
                 LocalDate.of(2026, 1, 16));
-        return new FetchedMapping(platformId, mappingInfo, rawScore, 1000, 500L, 1000L);
+        return new FetchedMapping(platformId, mappingInfo, rawScore, 500L, 1000L);
     }
 
     // 辅助方法：创建测试用的 Anime

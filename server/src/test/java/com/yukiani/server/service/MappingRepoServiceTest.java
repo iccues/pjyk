@@ -334,11 +334,11 @@ public class MappingRepoServiceTest {
                 .toList();
     }
 
-    private Mapping metricMapping(Double rawScore, Double rawPopularity, Instant updateTime) {
+    private Mapping metricMapping(Double rawScore, Long memberCount, Instant updateTime) {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.MyAnimeList, "12345"));
         mapping.setRawScore(rawScore);
-        mapping.setRawPopularity(rawPopularity);
+        mapping.setMemberCount(memberCount);
         mapping.setMappingInfo(testMappingInfo);
         mapping.setUpdateTime(updateTime);
         return mapping;
@@ -348,7 +348,7 @@ public class MappingRepoServiceTest {
     public void testSaveOrUpdate_NewMapping_RecordsFirstSnapshot() {
         Instant recordedAt = Instant.parse("2024-01-01T00:00:00Z");
 
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, recordedAt));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, recordedAt));
 
         List<MappingMetricHistory> history = historyByTime();
         assertEquals(1, history.size());
@@ -356,7 +356,7 @@ public class MappingRepoServiceTest {
         assertEquals(Platform.MyAnimeList, snapshot.getPlatformKey().getPlatform());
         assertEquals("12345", snapshot.getPlatformKey().getPlatformId());
         assertEquals(8.5, snapshot.getRawScore());
-        assertEquals(1000.0, snapshot.getRawPopularity());
+        assertEquals(1000L, snapshot.getMemberCount());
         assertEquals(recordedAt, snapshot.getRecordedAt());
     }
 
@@ -367,17 +367,17 @@ public class MappingRepoServiceTest {
         List<MappingMetricHistory> history = historyByTime();
         assertEquals(1, history.size());
         assertNull(history.get(0).getRawScore());
-        assertNull(history.get(0).getRawPopularity());
+        assertNull(history.get(0).getMemberCount());
 
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-02T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-02T00:00:00Z")));
 
         assertEquals(2, mappingMetricHistoryRepository.count());
     }
 
     @Test
     public void testSaveOrUpdate_UnchangedMetrics_StillRecordsSnapshot() {
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z")));
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-02T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-01T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-02T00:00:00Z")));
 
         List<MappingMetricHistory> history = historyByTime();
         assertEquals(2, history.size());
@@ -386,8 +386,8 @@ public class MappingRepoServiceTest {
 
     @Test
     public void testSaveOrUpdate_ScoreChanged_RecordsSnapshot() {
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z")));
-        mappingRepoService.saveOrUpdate(metricMapping(8.6, 1000.0, Instant.parse("2024-01-02T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-01T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.6, 1000L, Instant.parse("2024-01-02T00:00:00Z")));
 
         List<MappingMetricHistory> history = historyByTime();
         assertEquals(2, history.size());
@@ -396,35 +396,35 @@ public class MappingRepoServiceTest {
     }
 
     @Test
-    public void testSaveOrUpdate_PopularityChanged_RecordsSnapshot() {
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z")));
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1200.0, Instant.parse("2024-01-02T00:00:00Z")));
+    public void testSaveOrUpdate_MemberCountChanged_RecordsSnapshot() {
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-01T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1200L, Instant.parse("2024-01-02T00:00:00Z")));
 
         List<MappingMetricHistory> history = historyByTime();
         assertEquals(2, history.size());
         assertEquals(8.5, history.get(1).getRawScore());
-        assertEquals(1200.0, history.get(1).getRawPopularity());
+        assertEquals(1200L, history.get(1).getMemberCount());
     }
 
     @Test
     public void testSaveOrUpdate_MetricsClearedToNull_RecordsSnapshot() {
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-01T00:00:00Z")));
         mappingRepoService.saveOrUpdate(metricMapping(null, null, Instant.parse("2024-01-02T00:00:00Z")));
 
         List<MappingMetricHistory> history = historyByTime();
         assertEquals(2, history.size());
         assertNull(history.get(1).getRawScore());
-        assertNull(history.get(1).getRawPopularity());
+        assertNull(history.get(1).getMemberCount());
     }
 
     @Test
     public void testSaveOrUpdate_CopiesRatingAndMemberCount() {
-        Mapping first = metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z"));
+        Mapping first = metricMapping(8.5, 1000L, Instant.parse("2024-01-01T00:00:00Z"));
         first.setRatingCount(1000L);
         first.setMemberCount(3000L);
         mappingRepoService.saveOrUpdate(first);
 
-        Mapping second = metricMapping(8.5, 1200.0, Instant.parse("2024-01-02T00:00:00Z"));
+        Mapping second = metricMapping(8.5, 1200L, Instant.parse("2024-01-02T00:00:00Z"));
         second.setRatingCount(1200L);
         second.setMemberCount(3500L);
         mappingRepoService.saveOrUpdate(second);
@@ -443,7 +443,7 @@ public class MappingRepoServiceTest {
 
     @Test
     public void testMetricHistory_SurvivesMappingDeletion() {
-        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000.0, Instant.parse("2024-01-01T00:00:00Z")));
+        mappingRepoService.saveOrUpdate(metricMapping(8.5, 1000L, Instant.parse("2024-01-01T00:00:00Z")));
         mappingRepository.flush();
         entityManager.clear();
 

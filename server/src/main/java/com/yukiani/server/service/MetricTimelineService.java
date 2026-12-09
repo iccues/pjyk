@@ -33,7 +33,8 @@ import java.util.TreeMap;
 public class MetricTimelineService {
 
     /** 平台单日观测，date 为观测日期。 */
-    public record MappingPoint(LocalDate date, Double rawScore, Double normalizedScore, Double rawPopularity, Double normalizedPopularity) {
+    public record MappingPoint(LocalDate date, Double rawScore, Double normalizedScore,
+                               Long ratingCount, Long memberCount, Double popularity) {
     }
 
     /** 动画综合指标，date 为参与计算的最新观测日期。 */
@@ -176,7 +177,6 @@ public class MetricTimelineService {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(history.getPlatformKey());
         mapping.setRawScore(history.getRawScore());
-        mapping.setRawPopularity(history.getRawPopularity());
         mapping.setRatingCount(history.getRatingCount());
         mapping.setMemberCount(history.getMemberCount());
         fetchService.getFetchService(platform).recalculateMetrics(mapping);
@@ -188,6 +188,6 @@ public class MetricTimelineService {
         return new MappingPoint(
                 MetricDateUtil.dateOf(history.getRecordedAt()),
                 mapping.getRawScore(), mapping.getNormalizedScore(),
-                mapping.getRawPopularity(), mapping.getNormalizedPopularity());
+                mapping.getRatingCount(), mapping.getMemberCount(), mapping.getPopularity());
     }
 }

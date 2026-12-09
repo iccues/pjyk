@@ -27,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 通过 Filmarks 网页抓取动画 Mapping：评分为五分制，评分人数为 Mark! 数，热度和关注人数为 Mark! 与 Clip! 数之和。
+ * 通过 Filmarks 网页抓取动画 Mapping：评分为五分制，评分人数为 Mark! 数，关注人数为 Mark! 与 Clip! 数之和。
  *
  * <p>platformId 为 {@code animes/{seriesId}/{seasonId}} 或 {@code movies/{movieId}}。</p>
  */
@@ -153,12 +153,11 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
         return toFetchedMapping(platformIdOf(mark), info, rawScore, mark, clip);
     }
 
-    /** 评分人数取 Mark! 数，热度和关注人数取 Mark! 与 Clip! 数之和。 */
+    /** 评分人数取 Mark! 数，关注人数取 Mark! 与 Clip! 数之和。 */
     private static FetchedMapping toFetchedMapping(String platformId, MappingInfo info, Double rawScore,
                                                    JsonNode mark, JsonNode clip) {
         long markCount = count(mark);
-        long memberCount = markCount + count(clip);
-        return new FetchedMapping(platformId, info, rawScore, memberCount, markCount, memberCount);
+        return new FetchedMapping(platformId, info, rawScore, markCount, markCount + count(clip));
     }
 
     /**

@@ -73,24 +73,24 @@ $$
 
 ### 第一步：归一化
 
-各平台的用户规模差异悬殊（MAL 动辄数十万关注，Bangumi 通常只有数千），直接相加会让数据极不平衡。为此，各平台的原始关注人数会根据该平台的**热度中位数**进行归一化处理：
+各平台的用户规模差异悬殊（MAL 动辄数十万关注，Bangumi 通常只有数千），直接相加会让数据极不平衡。为此，各平台的关注人数会根据该平台的**关注人数中位数**进行归一化处理：
 
 $$
-normalizedPopularity = \frac{popularity}{median} \times 10000
+popularity = \frac{memberCount}{median} \times 10000
 $$
 
-- **popularity**：该动画在此平台的原始关注人数
-- **median**：该平台所有动画热度的中位数（用于将不同规模的平台拉齐到同一基准）
+- **memberCount**：该动画在此平台的关注人数
+- **median**：该平台所有动画关注人数的中位数（用于将不同规模的平台拉齐到同一基准）
 - **10000**：系数，用于将结果调整到更直观的数值区间
 
-> 各平台的数据来源略有不同：AniList 直接提供专门的 popularity 字段，而 Bangumi 和 MAL 则以**评分人数**作为热度的代理指标。
+> 各平台的关注人数来源：Bangumi 为想看、看过、在看、搁置、抛弃人数之和，MyAnimeList 为加入列表的人数，AniList 为平台提供的 popularity 字段，Filmarks 为 Mark! 与 Clip! 数之和。
 
 ### 第二步：加权累加
 
 与评分的加权平均不同，热度采用**加权累加**的方式，从而确保覆盖平台越多、关注人数越多的动画，其最终热度值越高：
 
 $$
-\text{Total Popularity} = \sum (normalizedPopularity_i \times weight_i)
+\text{Total Popularity} = \sum (popularity_i \times weight_i)
 $$
 
 - **weight**：该平台的热度权重，反映了各平台数据的权位

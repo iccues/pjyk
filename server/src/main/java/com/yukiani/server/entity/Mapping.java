@@ -55,17 +55,14 @@ public class Mapping {
     /** 来源平台评分经平台规则处理并转换到统一尺度后的结果，无有效评分时为 {@code null}。 */
     Double normalizedScore;
 
-    /** 来源平台返回的原始热度指标。 */
-    Double rawPopularity;
-
-    /** 按来源平台热度基准转换后的统一尺度热度。 */
-    Double normalizedPopularity;
-
     /** 来源平台的评分人数；平台未提供时为 {@code null}。 */
     Long ratingCount;
 
     /** 来源平台的关注人数；平台未提供时为 {@code null}。 */
     Long memberCount;
+
+    /** 关注人数按平台中位数转换到统一尺度后的热度；无法计算时为 {@code null}。 */
+    Double popularity;
 
     /** 最近一次抓取到的平台标题、封面和开播日期快照。 */
     @Embedded

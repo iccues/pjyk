@@ -57,10 +57,9 @@ type Mapping {
     platformKey: PlatformKey!
     rawScore: Float
     normalizedScore: Float
-    rawPopularity: Float @deprecated
-    normalizedPopularity: Float @deprecated
     ratingCount: Int
     memberCount: Int
+    popularity: Float
     metricHistory(from: String!, to: String!): [MappingMetricPoint!]!
     metricAt(at: String!): MappingMetricPoint
 }
@@ -75,8 +74,9 @@ type MappingMetricPoint {
     date: String!
     rawScore: Float
     normalizedScore: Float
-    rawPopularity: Float
-    normalizedPopularity: Float
+    ratingCount: Int
+    memberCount: Int
+    popularity: Float
 }
 
 enum Platform {

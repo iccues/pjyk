@@ -205,7 +205,7 @@ public class MyAnimeListFetchServiceTest {
 
     @Test
     public void testNormalizePopularity() {
-        assertEquals(1000.0, service.normalizePopularity(2500.0), 0.0001);
+        assertEquals(1000.0, service.normalizePopularity(2500L), 0.0001);
     }
 
     @Test

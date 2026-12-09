@@ -185,13 +185,12 @@ class FilmarksFetchServiceTest {
         assertEquals("https://example.com/frieren2.jpg", mapping.getMappingInfo().getCoverImage());
         assertEquals(LocalDate.of(2026, 1, 16), mapping.getMappingInfo().getStartDate());
         assertEquals(4.3, mapping.getRawScore());
-        // 16704 + 10450 = 27154，不含其他作品的 7 + 8
-        assertEquals(27154.0, mapping.getRawPopularity());
         // 评分人数取 Mark! 数，关注人数取 Mark! 与 Clip! 数之和
         assertEquals(16704L, mapping.getRatingCount());
+        // 16704 + 10450 = 27154，不含其他作品的 7 + 8
         assertEquals(27154L, mapping.getMemberCount());
         assertNotNull(mapping.getNormalizedScore());
-        assertNotNull(mapping.getNormalizedPopularity());
+        assertNotNull(mapping.getPopularity());
     }
 
     @Test
@@ -202,7 +201,7 @@ class FilmarksFetchServiceTest {
         assertEquals("https://example.com/hirayasumi.jpg", mapping.getMappingInfo().getCoverImage());
         assertNull(mapping.getMappingInfo().getStartDate());
         assertNull(mapping.getRawScore());
-        assertEquals(352.0, mapping.getRawPopularity());
+        assertEquals(352L, mapping.getMemberCount());
         assertNull(mapping.getNormalizedScore());
     }
 
@@ -216,18 +215,18 @@ class FilmarksFetchServiceTest {
         assertEquals(LocalDate.of(2024, 6, 28), mapping.getMappingInfo().getStartDate());
         assertEquals(4.1, mapping.getRawScore());
         // 193349 + 74542 = 267891
-        assertEquals(267891.0, mapping.getRawPopularity());
+        assertEquals(267891L, mapping.getMemberCount());
     }
 
     @Test
-    void fetchSingleMovie_Unreleased_ExtractsDateAndPopularityWithNullScore() {
+    void fetchSingleMovie_Unreleased_ExtractsDateAndMemberCountWithNullScore() {
         Mapping mapping = service.fetchAndSaveMapping("movies/132152");
 
         assertEquals("名探偵コナン ふたりの名探偵（シャーロック）", mapping.getMappingInfo().getTitle().getTitleNative());
         assertEquals(LocalDate.of(2027, 4, 16), mapping.getMappingInfo().getStartDate());
         assertNull(mapping.getRawScore());
         // 6 + 3106 = 3112
-        assertEquals(3112.0, mapping.getRawPopularity());
+        assertEquals(3112L, mapping.getMemberCount());
     }
 
     @Test
@@ -239,15 +238,14 @@ class FilmarksFetchServiceTest {
 
         List<Mapping> saved = captor.getAllValues();
         assertEquals("animes/3964/5997", saved.get(0).getPlatformKey().getPlatformId());
-        // 评分不取短评的 5.0；热度 = 21819 + 8828
+        // 评分不取短评的 5.0；关注人数 = 21819 + 8828
         assertEquals(4.1, saved.get(0).getRawScore());
-        assertEquals(30647.0, saved.get(0).getRawPopularity());
         assertEquals(21819L, saved.get(0).getRatingCount());
         assertEquals(30647L, saved.get(0).getMemberCount());
 
         assertEquals("animes/4083/5525", saved.get(1).getPlatformKey().getPlatformId());
         assertEquals(4.2, saved.get(1).getRawScore());
-        assertEquals(20546.0, saved.get(1).getRawPopularity());
+        assertEquals(20546L, saved.get(1).getMemberCount());
     }
 
     @Test
@@ -286,7 +284,7 @@ class FilmarksFetchServiceTest {
         // 电影卡片的日期标签为「上映日」
         assertEquals(LocalDate.of(2026, 12, 11), movie.info().getStartDate());
         assertNull(movie.rawScore());
-        assertEquals(143.0, movie.rawPopularity());
+        assertEquals(143L, movie.memberCount());
 
         verify(mappingRepoService, never()).saveOrUpdate(any());
     }

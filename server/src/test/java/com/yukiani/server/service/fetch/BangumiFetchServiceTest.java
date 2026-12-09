@@ -209,7 +209,7 @@ public class BangumiFetchServiceTest {
 
     @Test
     public void testNormalizePopularity() {
-        assertEquals(1000.0, service.normalizePopularity(80.0), 0.0001);
+        assertEquals(1000.0, service.normalizePopularity(80L), 0.0001);
     }
 
     @Test

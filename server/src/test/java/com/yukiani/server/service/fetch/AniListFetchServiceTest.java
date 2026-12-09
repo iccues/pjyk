@@ -182,7 +182,7 @@ public class AniListFetchServiceTest {
 
     @Test
     public void testNormalizePopularity() {
-        assertEquals(1000.0, service.normalizePopularity(1600.0), 0.0001);
+        assertEquals(1000.0, service.normalizePopularity(1600L), 0.0001);
     }
 
     @Test
