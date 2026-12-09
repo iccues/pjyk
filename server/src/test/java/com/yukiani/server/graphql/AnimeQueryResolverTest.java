@@ -472,17 +472,17 @@ public class AnimeQueryResolverTest {
                 .andExpect(jsonPath("$.data.anime.metricHistory", hasSize(2)))
                 .andExpect(jsonPath("$.data.anime.metricHistory[1].date").value("2024-01-03"))
                 .andExpect(jsonPath("$.data.anime.metricHistory[1].averageScore").value(nullValue()))
-                .andExpect(jsonPath("$.data.anime.metricHistory[1].popularity").value(0.0))
+                .andExpect(jsonPath("$.data.anime.metricHistory[1].popularity").value(nullValue()))
                 .andExpect(jsonPath("$.data.anime.metricAt.date").value("2024-01-01"))
-                .andExpect(jsonPath("$.data.anime.metricAt.averageScore").value(50.0))
-                .andExpect(jsonPath("$.data.anime.metricAt.popularity").value(10000.0))
+                .andExpect(jsonPath("$.data.anime.metricAt.averageScore").value(70.0))
+                .andExpect(jsonPath("$.data.anime.metricAt.popularity").value(closeTo(10000.0, 0.0001)))
                 .andExpect(jsonPath("$.data.anime.absent").value(nullValue()))
                 .andExpect(jsonPath("$.data.anime.future.date").value("2024-01-03"))
-                .andExpect(jsonPath("$.data.anime.future.popularity").value(0.0))
+                .andExpect(jsonPath("$.data.anime.future.popularity").value(nullValue()))
                 .andExpect(jsonPath("$.data.anime.gap", hasSize(0)))
                 .andExpect(jsonPath("$.data.anime.mappings[0].metricHistory", hasSize(2)))
                 .andExpect(jsonPath("$.data.anime.mappings[0].metricAt.date").value("2024-01-01"))
-                .andExpect(jsonPath("$.data.anime.mappings[0].metricAt.normalizedScore").value(50.0))
+                .andExpect(jsonPath("$.data.anime.mappings[0].metricAt.normalizedScore").value(70.0))
                 .andExpect(jsonPath("$.data.anime.mappings[0].absent").value(nullValue()));
     }
 

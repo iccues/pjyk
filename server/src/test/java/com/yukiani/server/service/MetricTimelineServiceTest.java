@@ -38,9 +38,9 @@ public class MetricTimelineServiceTest {
     private static final List<PlatformKey> KEYS = List.of(BANGUMI, MAL);
 
     // 测试配置下仅 Bangumi 参与计算的综合评分。
-    private static final double BANGUMI_ONLY_SCORE = 65.6862745098;
+    private static final double BANGUMI_ONLY_SCORE = 79.4117647059;
     // 两个平台的评分权重为 Bangumi : MyAnimeList = 2 : 1。
-    private static final double BOTH_SCORE = 66.0130718954;
+    private static final double BOTH_SCORE = 79.6078431373;
 
     @Resource
     MetricTimelineService metricTimelineService;
@@ -51,7 +51,7 @@ public class MetricTimelineServiceTest {
     @BeforeEach
     public void setUp() {
         record(BANGUMI, noonOf(D1), 7.0, 800L, 800L);
-        record(MAL, noonOf(D3), 8.0, 25000L, 25000L);
+        record(MAL, noonOf(D3), 8.0, 25000L, 200000L);
     }
 
     @Test
@@ -74,7 +74,7 @@ public class MetricTimelineServiceTest {
         // MyAnimeList 尚无观测，不参与加权。
         assertEquals(D1, point.date());
         assertEquals(BANGUMI_ONLY_SCORE, point.averageScore(), 0.0001);
-        assertEquals(20000.0, point.popularity(), 0.0001);
+        assertEquals(10000.0, point.popularity(), 0.0001);
     }
 
     @Test
@@ -84,7 +84,8 @@ public class MetricTimelineServiceTest {
         // D4 仍沿用 Bangumi 的 D1 观测。
         assertEquals(BOTH_SCORE, point.averageScore(), 0.0001);
         assertEquals(D3, point.date());
-        assertEquals(30000.0, point.popularity(), 0.0001);
+        // Bangumi 热度 10000、MyAnimeList 热度 80000，按 2 : 1 加权几何平均为 20000。
+        assertEquals(20000.0, point.popularity(), 0.0001);
     }
 
     @Test
@@ -221,19 +222,19 @@ public class MetricTimelineServiceTest {
         record(MAL, noonOf(D4), null, null, null);
         AnimePoint aggregate = metricTimelineService.animeHistory(KEYS, D4, D4).getFirst();
         assertNull(aggregate.averageScore());
-        assertEquals(0.0, aggregate.popularity());
+        assertNull(aggregate.popularity());
     }
 
     @Test
-    public void testMissingPopularityAggregatesToZero() {
+    public void testMissingPopularityAggregatesToNull() {
         record(ANILIST, noonOf(D1), null, null, null);
         AnimePoint missing = metricTimelineService.animeMetricAt(List.of(ANILIST), D1);
         assertNull(missing.averageScore());
-        assertEquals(0.0, missing.popularity());
+        assertNull(missing.popularity());
         record(ANILIST, noonOf(D2), null, null, 0L);
         AnimePoint zero = metricTimelineService.animeMetricAt(List.of(ANILIST), D2);
         assertNull(zero.averageScore());
-        assertEquals(0.0, zero.popularity());
+        assertNull(zero.popularity());
     }
 
     /** 使用站点时区的正午，避开日期边界。 */

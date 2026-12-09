@@ -201,10 +201,10 @@ public class BangumiFetchServiceTest {
     public void testNormalizeScore() {
         // Bangumi: mean=6.0, std=1.0
         // z = (8.5 - 6.0) / 1.0 = 2.5
-        // normalized = 50 + (2.5 * (100 / 6.0)) = 50 + 41.67 = 91.67
+        // normalized = 70 + 2.5 * 10 = 95.0
         double result = service.normalizeScore(8.5);
 
-        assertEquals(91.67, result, 0.01);
+        assertEquals(95.0, result, 0.01);
     }
 
     @Test
@@ -215,20 +215,20 @@ public class BangumiFetchServiceTest {
     @Test
     public void testNormalizeScore_MinValue() {
         // z = (1.0 - 6.0) / 1.0 = -5.0
-        // normalized = 50 + (-5.0 * (100 / 6.0)) = 50 - 83.33 = -33.33
+        // normalized = 70 + (-5.0 * 10) = 20.0
         Double result = service.normalizeScore(1.0);
 
         assertNotNull(result);
-        assertEquals(-33.33, result, 0.01);
+        assertEquals(20.0, result, 0.01);
     }
 
     @Test
     public void testNormalizeScore_MaxValue() {
         // z = (10.0 - 6.0) / 1.0 = 4.0
-        // normalized = 50 + (4.0 * (100 / 6.0)) = 50 + 66.67 = 116.67
+        // normalized = 70 + 4.0 * 10 = 110.0
         double result = service.normalizeScore(10.0);
 
-        assertEquals(116.67, result, 0.01);
+        assertEquals(110.0, result, 0.01);
     }
 
     @Test

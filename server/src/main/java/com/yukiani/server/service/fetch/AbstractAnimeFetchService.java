@@ -70,7 +70,7 @@ public abstract class AbstractAnimeFetchService {
     }
 
     /**
-     * 使用平台均值和标准差将评分映射到以 50 为中心的统一尺度。
+     * 使用平台均值和标准差将评分映射到以 70 为中心、每个标准差 10 分的统一尺度。
      *
      * @return 归一化评分；原始评分无效或未配置有效的均值/标准差时返回 {@code null}
      */
@@ -85,7 +85,7 @@ public abstract class AbstractAnimeFetchService {
             return null;
         }
         double z = (rawScore - mean) / std;
-        return 50 + (z * (100 / 6.0));
+        return 70 + z * 10;
     }
 
     /**

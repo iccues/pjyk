@@ -53,19 +53,27 @@ public class MetricService {
 
 
     /**
-     * 按平台权重累加有效的平台热度。
+     * 按平台权重计算有效平台热度的加权几何平均值；没有有效热度时为 {@code null}。
      */
     @Transactional
     public void calculatePopularity(Anime anime) {
-        double totalPopularity = 0.0;
+        double totalLogPopularity = 0.0;
+        double totalWeight = 0;
+
         for (Mapping mapping : anime.getMappings()) {
             Double popularity = mapping.getPopularity();
             if (popularity != null && popularity > 0) {
                 double weight = getPopularityWeight(mapping.getPlatformKey().getPlatform());
-                totalPopularity += popularity * weight;
+                totalLogPopularity += Math.log(popularity) * weight;
+                totalWeight += weight;
             }
         }
-        anime.setPopularity(totalPopularity);
+
+        if (totalWeight > 0) {
+            anime.setPopularity(Math.exp(totalLogPopularity / totalWeight));
+        } else {
+            anime.setPopularity(null);
+        }
     }
 
     private double getPopularityWeight(Platform platform) {

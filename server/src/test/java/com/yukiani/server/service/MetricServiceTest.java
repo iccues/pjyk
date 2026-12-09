@@ -258,7 +258,107 @@ public class MetricServiceTest {
 
         metricService.calculatePopularity(anime);
 
-        // Bangumi: 1000×2，AniList 和 MyAnimeList: 1000×1
-        assertEquals(4000.0, anime.getPopularity(), 0.0001);
+        // 各平台热度相同时，加权几何平均等于该值
+        assertEquals(1000.0, anime.getPopularity(), 0.0001);
+    }
+
+    @Test
+    public void testCalculatePopularity_WeightedGeometricMean() {
+        Anime anime = new Anime();
+
+        Mapping bangumi = new Mapping();
+        bangumi.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
+        bangumi.setPopularity(1000.0);
+
+        Mapping anilist = new Mapping();
+        anilist.setPlatformKey(new PlatformKey(Platform.AniList, null));
+        anilist.setPopularity(4000.0);
+
+        Mapping mal = new Mapping();
+        mal.setPlatformKey(new PlatformKey(Platform.MyAnimeList, null));
+        mal.setPopularity(16000.0);
+
+        anime.addMapping(bangumi);
+        anime.addMapping(anilist);
+        anime.addMapping(mal);
+
+        metricService.calculatePopularity(anime);
+
+        // (1000^2 × 4000 × 16000)^(1/4) = 1000 × 64^(1/4) = 2000√2
+        assertEquals(2000 * Math.sqrt(2), anime.getPopularity(), 0.0001);
+    }
+
+    @Test
+    public void testCalculatePopularity_MissingPlatformDoesNotLowerPopularity() {
+        Anime anime = new Anime();
+
+        Mapping bangumi = new Mapping();
+        bangumi.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
+        bangumi.setPopularity(1000.0);
+
+        Mapping mal = new Mapping();
+        mal.setPlatformKey(new PlatformKey(Platform.MyAnimeList, null));
+        mal.setPopularity(1000.0);
+
+        anime.addMapping(bangumi);
+        anime.addMapping(mal);
+
+        metricService.calculatePopularity(anime);
+
+        assertEquals(1000.0, anime.getPopularity(), 0.0001);
+    }
+
+    @Test
+    public void testCalculatePopularity_IgnoresNullAndZeroPopularity() {
+        Anime anime = new Anime();
+
+        Mapping bangumi = new Mapping();
+        bangumi.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
+        bangumi.setPopularity(0.0);
+
+        Mapping anilist = new Mapping();
+        anilist.setPlatformKey(new PlatformKey(Platform.AniList, null));
+        anilist.setPopularity(null);
+
+        Mapping mal = new Mapping();
+        mal.setPlatformKey(new PlatformKey(Platform.MyAnimeList, null));
+        mal.setPopularity(5000.0);
+
+        anime.addMapping(bangumi);
+        anime.addMapping(anilist);
+        anime.addMapping(mal);
+
+        metricService.calculatePopularity(anime);
+
+        assertEquals(5000.0, anime.getPopularity(), 0.0001);
+    }
+
+    @Test
+    public void testCalculatePopularity_WithoutValidPopularityReturnsNull() {
+        Anime anime = new Anime();
+
+        Mapping bangumi = new Mapping();
+        bangumi.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
+        bangumi.setPopularity(0.0);
+
+        Mapping mal = new Mapping();
+        mal.setPlatformKey(new PlatformKey(Platform.MyAnimeList, null));
+        mal.setPopularity(null);
+
+        anime.addMapping(bangumi);
+        anime.addMapping(mal);
+
+        metricService.calculatePopularity(anime);
+
+        assertNull(anime.getPopularity());
+    }
+
+    @Test
+    public void testCalculatePopularity_WithNoMappings() {
+        Anime anime = new Anime();
+
+        metricService.calculatePopularity(anime);
+
+        assertNull(anime.getPopularity());
     }
 }

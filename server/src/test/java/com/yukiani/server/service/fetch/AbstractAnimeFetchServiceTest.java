@@ -133,7 +133,7 @@ public class AbstractAnimeFetchServiceTest {
         assertEquals(50L, mapping.getRatingCount());
         assertEquals(80L, mapping.getMemberCount());
         assertEquals(1000.0, mapping.getPopularity(), 0.0001);
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -147,7 +147,7 @@ public class AbstractAnimeFetchServiceTest {
         testService.recalculateMetrics(mapping);
 
         assertEquals(1000.0, mapping.getPopularity(), 0.0001);
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -192,7 +192,7 @@ public class AbstractAnimeFetchServiceTest {
         testService.recalculateMetrics(mapping);
 
         assertNull(mapping.getPopularity());
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -225,7 +225,7 @@ public class AbstractAnimeFetchServiceTest {
         testService.recalculateMetrics(mapping);
 
         assertNull(mapping.getPopularity());
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test

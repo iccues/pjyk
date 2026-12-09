@@ -197,10 +197,10 @@ public class MyAnimeListFetchServiceTest {
     public void testNormalizeScore() {
         // MAL: mean=7.0, std=1.0
         // z = (8.5 - 7.0) / 1.0 = 1.5
-        // normalized = 50 + (1.5 * (100 / 6.0)) = 50 + 25 = 75.0
+        // normalized = 70 + 1.5 * 10 = 85.0
         double result = service.normalizeScore(8.5);
 
-        assertEquals(75.0, result, 0.01);
+        assertEquals(85.0, result, 0.01);
     }
 
     @Test
@@ -211,17 +211,17 @@ public class MyAnimeListFetchServiceTest {
     @Test
     public void testNormalizeScore_MinValue() {
         // z = (1.0 - 7.0) / 1.0 = -6.0
-        // normalized = 50 + (-6.0 * (100 / 6.0)) = 50 - 100 = -50.0
+        // normalized = 70 + (-6.0 * 10) = 10.0
         Double result = service.normalizeScore(1.0);
 
         assertNotNull(result);
-        assertEquals(-50.0, result, 0.01);
+        assertEquals(10.0, result, 0.01);
     }
 
     @Test
     public void testNormalizeScore_MaxValue() {
         // z = (10.0 - 7.0) / 1.0 = 3.0
-        // normalized = 50 + (3.0 * (100 / 6.0)) = 50 + 50 = 100.0
+        // normalized = 70 + 3.0 * 10 = 100.0
         double result = service.normalizeScore(10.0);
 
         assertEquals(100.0, result, 0.01);
