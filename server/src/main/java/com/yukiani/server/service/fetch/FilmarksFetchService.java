@@ -27,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 通过 Filmarks 网页抓取动画 Mapping：评分为五分制，评分人数为 Mark! 数，热度和关注人数为 Mark! 与 Clip! 数之和。
+ * 通过 Filmarks 网页抓取动画 Mapping：评分为五分制，评分人数为 Mark! 数，关注人数为 Mark! 与 Clip! 数之和。
  *
  * <p>platformId 为 {@code animes/{seriesId}/{seasonId}} 或 {@code movies/{movieId}}。</p>
  */
@@ -153,12 +153,15 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
         return toFetchedMapping(platformIdOf(mark), info, rawScore, mark, clip);
     }
 
-    /** 评分人数取 Mark! 数，热度和关注人数取 Mark! 与 Clip! 数之和。 */
+    /** 评分人数取 Mark! 数，关注人数取 Mark! 与 Clip! 数之和；两者都缺失时关注人数为 {@code null}。 */
     private static FetchedMapping toFetchedMapping(String platformId, MappingInfo info, Double rawScore,
                                                    JsonNode mark, JsonNode clip) {
-        long markCount = count(mark);
-        long memberCount = markCount + count(clip);
-        return new FetchedMapping(platformId, info, rawScore, memberCount, markCount, memberCount);
+        Long markCount = count(mark);
+        Long clipCount = count(clip);
+        Long memberCount = markCount == null && clipCount == null
+                ? null
+                : (markCount == null ? 0 : markCount) + (clipCount == null ? 0 : clipCount);
+        return new FetchedMapping(platformId, info, rawScore, markCount, memberCount);
     }
 
     /**
@@ -208,9 +211,10 @@ public class FilmarksFetchService extends AbstractAnimeFetchService {
         return seriesId > 0 && seasonId > 0 ? "animes/" + seriesId + "/" + seasonId : null;
     }
 
-    /** 读取 Mark!/Clip! 数据中的计数；缺失时返回 0。 */
-    private static long count(JsonNode data) {
-        return Math.max(0, data.path("count").asLong(0));
+    /** 读取 Mark!/Clip! 数据中的计数；缺失或不是数字时返回 {@code null}。 */
+    private static Long count(JsonNode data) {
+        JsonNode count = data.path("count");
+        return count.isNumber() ? Math.max(0, count.asLong()) : null;
     }
 
     /** 构造 MappingInfo，空白的标题和封面记为 {@code null}。 */

@@ -78,7 +78,8 @@ useShareAppMessage(() => ({
   <view class="px-5 pt-8 pb-2 text-center">
     <view class="text-[52px] leading-tight font-bold text-gray-900">更全面的动画评分</view>
     <view class="mt-3 text-[30px] leading-relaxed text-gray-600">
-      有希计划整合 Bangumi、MyAnimeList、AniList 的评分与热度数据，归一化后给出统一的综合评价。
+      有希计划整合 Bangumi、MyAnimeList、AniList、Filmarks
+      的评分与热度数据，归一化后给出统一的综合评价。
     </view>
   </view>
 

@@ -19,7 +19,7 @@ export function useAnimeDetailHead(anime: Ref<GetAnimeDetailQuery["anime"] | und
     if (anime.value.averageScore) desc += ` 综合评分：${anime.value.averageScore.toFixed(1)}/100。`;
     if (anime.value.startDate) desc += ` 开播日期：${anime.value.startDate}。`;
     desc +=
-      " 有希计划整合 Bangumi、MyAnimeList、AniList 多平台数据，为您提供更客观、更全面的动画评价参考。";
+      " 有希计划整合 Bangumi、MyAnimeList、AniList、Filmarks 多平台数据，为您提供更客观、更全面的动画评价参考。";
     return desc;
   });
 

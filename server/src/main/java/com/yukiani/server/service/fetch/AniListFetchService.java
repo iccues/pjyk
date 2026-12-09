@@ -76,11 +76,6 @@ public class AniListFetchService extends AbstractJsonAnimeFetchService {
     }
 
     @Override
-    protected double extractRawPopularity(JsonNode jsonNode) {
-        return jsonNode.path("popularity").asDouble();
-    }
-
-    @Override
     protected Long extractRatingCount(JsonNode jsonNode) {
         JsonNode distribution = jsonNode.path("stats").path("scoreDistribution");
         if (!distribution.isArray()) {

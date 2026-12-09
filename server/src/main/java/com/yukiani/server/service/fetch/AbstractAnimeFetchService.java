@@ -17,6 +17,20 @@ import java.util.List;
  */
 @Slf4j
 public abstract class AbstractAnimeFetchService {
+
+    /**
+     * 平台条目解析后的统一结果，用于构造 Mapping。
+     *
+     * @param platformId  平台侧 platformId；缺失时为 {@code null}
+     * @param info        标题、封面和开播日期快照
+     * @param rawScore    平台原始评分；无有效评分时为 {@code null}
+     * @param ratingCount 平台评分人数；平台未提供时为 {@code null}
+     * @param memberCount 平台关注人数；平台未提供时为 {@code null}
+     */
+    public record FetchedMapping(String platformId, MappingInfo info, Double rawScore,
+                                 Long ratingCount, Long memberCount) {
+    }
+
     @Resource
     protected MappingRepoService mappingRepoService;
 
@@ -56,7 +70,7 @@ public abstract class AbstractAnimeFetchService {
     }
 
     /**
-     * 使用平台均值和标准差将评分映射到以 50 为中心的统一尺度。
+     * 使用平台均值和标准差将评分映射到以 70 为中心、每个标准差 10 分的统一尺度。
      *
      * @return 归一化评分；原始评分无效或未配置有效的均值/标准差时返回 {@code null}
      */
@@ -71,21 +85,25 @@ public abstract class AbstractAnimeFetchService {
             return null;
         }
         double z = (rawScore - mean) / std;
-        return 50 + (z * (100 / 6.0));
+        return 70 + z * 10;
     }
 
     /**
-     * 使用平台热度中位数将原始热度缩放到统一尺度。
+     * 使用平台关注人数中位数将关注人数缩放到统一尺度。
      *
-     * @return 归一化热度；未配置有效热度中位数时返回 {@code null}
+     * @param memberCount 平台关注人数
+     * @return 热度；关注人数缺失或未配置有效中位数时返回 {@code null}
      */
-    public Double normalizePopularity(double rawPopularity) {
+    public Double normalizePopularity(Long memberCount) {
+        if (memberCount == null) {
+            return null;
+        }
         PlatformConfig config = platformConfigProperties.getConfig(getPlatform());
         Double median = config.getPopularityMedian();
         if (median == null || median <= 0) {
             return null;
         }
-        return rawPopularity / median * 10000;
+        return memberCount / median * 10000;
     }
 
     /**
@@ -138,7 +156,6 @@ public abstract class AbstractAnimeFetchService {
     Mapping buildMapping(FetchedMapping fetched) {
         PlatformKey platformKey = new PlatformKey(getPlatform(), fetched.platformId());
         Mapping mapping = new Mapping(platformKey, fetched.info());
-        mapping.setRawPopularity(fetched.rawPopularity());
         mapping.setRawScore(fetched.rawScore());
         mapping.setRatingCount(fetched.ratingCount());
         mapping.setMemberCount(fetched.memberCount());
@@ -157,11 +174,7 @@ public abstract class AbstractAnimeFetchService {
             throw new IllegalArgumentException("Mapping 平台与 FetchService 不匹配");
         }
 
-        Double rawPopularity = mapping.getRawPopularity();
-        Double normalizedPopularity = rawPopularity == null
-                ? null
-                : normalizePopularity(rawPopularity);
-        mapping.setNormalizedPopularity(normalizedPopularity);
+        mapping.setPopularity(normalizePopularity(mapping.getMemberCount()));
 
         Double adjustedScore = adjustScore(mapping.getRawScore(), mapping.getRatingCount());
         mapping.setNormalizedScore(normalizeScore(adjustedScore));

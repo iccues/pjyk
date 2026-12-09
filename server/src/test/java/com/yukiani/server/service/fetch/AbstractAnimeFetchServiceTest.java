@@ -10,6 +10,7 @@ import com.yukiani.server.entity.PlatformKey;
 import com.yukiani.server.entity.Season;
 import com.yukiani.server.exception.FetchFailedException;
 import com.yukiani.server.service.MappingRepoService;
+import com.yukiani.server.service.fetch.AbstractAnimeFetchService.FetchedMapping;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -69,7 +70,6 @@ public class AbstractAnimeFetchServiceTest {
                     "coverImage": "https://example.com/image.jpg",
                     "startDate": "2024-01-15",
                     "score": 8.5,
-                    "popularity": 80,
                     "ratingCount": 40,
                     "memberCount": 120
                 }
@@ -85,7 +85,6 @@ public class AbstractAnimeFetchServiceTest {
         assertEquals("https://example.com/image.jpg", result.info().getCoverImage());
         assertEquals(LocalDate.of(2024, 1, 15), result.info().getStartDate());
         assertEquals(8.5, result.rawScore(), 0.0001);
-        assertEquals(80.0, result.rawPopularity(), 0.0001);
         assertEquals(40L, result.ratingCount());
         assertEquals(120L, result.memberCount());
     }
@@ -111,6 +110,7 @@ public class AbstractAnimeFetchServiceTest {
         assertEquals("12345", mapping.getPlatformKey().getPlatformId());
         assertEquals(8.5, mapping.getRawScore(), 0.0001);
         assertNotNull(mapping.getNormalizedScore());
+        assertNull(mapping.getPopularity());
         verifyNoInteractions(mappingRepoService);
     }
 
@@ -121,9 +121,8 @@ public class AbstractAnimeFetchServiceTest {
                     "id": "12345",
                     "title": "Test Anime",
                     "score": 9.0,
-                    "popularity": 80,
                     "ratingCount": 50,
-                    "memberCount": 200
+                    "memberCount": 80
                 }
                 """;
         JsonNode jsonNode = objectMapper.readTree(jsonString);
@@ -131,25 +130,24 @@ public class AbstractAnimeFetchServiceTest {
         Mapping mapping = buildMapping(jsonNode);
 
         assertEquals(9.0, mapping.getRawScore(), 0.0001);
-        assertEquals(80.0, mapping.getRawPopularity(), 0.0001);
         assertEquals(50L, mapping.getRatingCount());
-        assertEquals(200L, mapping.getMemberCount());
-        assertEquals(1000.0, mapping.getNormalizedPopularity(), 0.0001);
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertEquals(80L, mapping.getMemberCount());
+        assertEquals(1000.0, mapping.getPopularity(), 0.0001);
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
     public void testRecalculateMetrics_UsesRawValues() {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, null));
-        mapping.setRawPopularity(80.0);
+        mapping.setMemberCount(80L);
         mapping.setRatingCount(50L);
         mapping.setRawScore(9.0);
 
         testService.recalculateMetrics(mapping);
 
-        assertEquals(1000.0, mapping.getNormalizedPopularity(), 0.0001);
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertEquals(1000.0, mapping.getPopularity(), 0.0001);
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -168,14 +166,14 @@ public class AbstractAnimeFetchServiceTest {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
         mapping.setRawScore(8.5);
-        mapping.setRawPopularity(1000.0);
+        mapping.setMemberCount(1000L);
         mapping.setNormalizedScore(75.0);
-        mapping.setNormalizedPopularity(12500.0);
+        mapping.setPopularity(12500.0);
 
         testService.recalculateMetrics(mapping);
 
         assertNull(mapping.getNormalizedScore());
-        assertNull(mapping.getNormalizedPopularity());
+        assertNull(mapping.getPopularity());
     }
 
     @Test
@@ -188,13 +186,13 @@ public class AbstractAnimeFetchServiceTest {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
         mapping.setRawScore(7.5);
-        mapping.setRawPopularity(1000.0);
-        mapping.setNormalizedPopularity(12500.0);
+        mapping.setMemberCount(1000L);
+        mapping.setPopularity(12500.0);
 
         testService.recalculateMetrics(mapping);
 
-        assertNull(mapping.getNormalizedPopularity());
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertNull(mapping.getPopularity());
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -202,11 +200,11 @@ public class AbstractAnimeFetchServiceTest {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
         mapping.setRawScore(9.0);
-        mapping.setRawPopularity(80.0);
+        mapping.setMemberCount(80L);
 
         testService.recalculateMetrics(mapping);
 
-        assertEquals(1000.0, mapping.getNormalizedPopularity(), 0.0001);
+        assertEquals(1000.0, mapping.getPopularity(), 0.0001);
         assertNull(mapping.getNormalizedScore());
     }
 
@@ -221,13 +219,13 @@ public class AbstractAnimeFetchServiceTest {
         Mapping mapping = new Mapping();
         mapping.setPlatformKey(new PlatformKey(Platform.Bangumi, "123"));
         mapping.setRawScore(9.0);
-        mapping.setRawPopularity(80.0);
+        mapping.setMemberCount(80L);
         mapping.setRatingCount(50L);
 
         testService.recalculateMetrics(mapping);
 
-        assertNull(mapping.getNormalizedPopularity());
-        assertEquals(75.0, mapping.getNormalizedScore(), 0.0001);
+        assertNull(mapping.getPopularity());
+        assertEquals(85.0, mapping.getNormalizedScore(), 0.0001);
     }
 
     @Test
@@ -239,7 +237,7 @@ public class AbstractAnimeFetchServiceTest {
         when(platformConfigProperties.getConfig(Platform.Bangumi)).thenReturn(invalidConfig);
 
         assertNull(testService.normalizeScore(8.0));
-        assertNull(testService.normalizePopularity(80.0));
+        assertNull(testService.normalizePopularity(80L));
     }
 
     @Test
@@ -550,11 +548,6 @@ public class AbstractAnimeFetchServiceTest {
         @Override
         protected Double extractRawScore(JsonNode jsonNode) {
             return jsonNode.path("score").asDouble(0.0);
-        }
-
-        @Override
-        protected double extractRawPopularity(JsonNode jsonNode) {
-            return jsonNode.path("popularity").asDouble(0.0);
         }
 
         @Override

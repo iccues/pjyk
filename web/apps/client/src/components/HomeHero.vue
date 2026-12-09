@@ -27,7 +27,8 @@ const handleSearch = () => {
         更全面的动画评分
       </h1>
       <p class="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-gray-600">
-        有希计划整合 Bangumi、MyAnimeList、AniList 的评分与热度数据，归一化后给出统一的综合评价。
+        有希计划整合 Bangumi、MyAnimeList、AniList、Filmarks
+        的评分与热度数据，归一化后给出统一的综合评价。
       </p>
 
       <SearchBox v-model="keyword" class="mx-auto mt-7" @submit="handleSearch" />

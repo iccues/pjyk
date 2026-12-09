@@ -53,10 +53,9 @@ public class GraphQLTypeMapperTest {
         mapping.setPlatformKey(new PlatformKey(Platform.AniList, "16498"));
         mapping.setRawScore(88.0);
         mapping.setNormalizedScore(8.8);
-        mapping.setRawPopularity(50000.0);
-        mapping.setNormalizedPopularity(0.9);
         mapping.setRatingCount(20000L);
         mapping.setMemberCount(50000L);
+        mapping.setPopularity(0.9);
         mapping.setAnime(testAnime);
 
         testAnime.setMappings(List.of(mapping));
@@ -245,10 +244,9 @@ public class GraphQLTypeMapperTest {
         assertEquals("16498", result.getPlatformKey().getPlatformId());
         assertEquals(88.0, result.getRawScore());
         assertEquals(8.8, result.getNormalizedScore());
-        assertEquals(50000.0, result.getRawPopularity());
-        assertEquals(0.9, result.getNormalizedPopularity());
         assertEquals(20000, result.getRatingCount());
         assertEquals(50000, result.getMemberCount());
+        assertEquals(0.9, result.getPopularity());
     }
 
     @Test
@@ -264,10 +262,9 @@ public class GraphQLTypeMapperTest {
         assertEquals("20", result.getMappingId());
         assertNull(result.getRawScore());
         assertNull(result.getNormalizedScore());
-        assertNull(result.getRawPopularity());
-        assertNull(result.getNormalizedPopularity());
         assertNull(result.getRatingCount());
         assertNull(result.getMemberCount());
+        assertNull(result.getPopularity());
     }
 
     // ============ toAnimePage 测试 ============
@@ -367,7 +364,7 @@ public class GraphQLTypeMapperTest {
     @Test
     public void testToGraphQLMappingMetricPoint() {
         MetricTimelineService.MappingPoint point = new MetricTimelineService.MappingPoint(
-                LocalDate.of(2026, 9, 14), 8.0, 66.6, 25000.0, 10000.0);
+                LocalDate.of(2026, 9, 14), 8.0, 66.6, 20000L, 25000L, 10000.0);
 
         MappingMetricPoint result = graphQLTypeMapper.toGraphQLMappingMetricPoint(point);
 
@@ -375,8 +372,9 @@ public class GraphQLTypeMapperTest {
         assertEquals("2026-09-14", result.getDate());
         assertEquals(8.0, result.getRawScore());
         assertEquals(66.6, result.getNormalizedScore());
-        assertEquals(25000.0, result.getRawPopularity());
-        assertEquals(10000.0, result.getNormalizedPopularity());
+        assertEquals(20000, result.getRatingCount());
+        assertEquals(25000, result.getMemberCount());
+        assertEquals(10000.0, result.getPopularity());
         assertNull(graphQLTypeMapper.toGraphQLMappingMetricPoint(null));
     }
 }

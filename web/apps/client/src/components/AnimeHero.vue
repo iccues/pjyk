@@ -64,7 +64,7 @@ const coverFailed = ref(false);
           </div>
         </div>
         <div v-if="anime.popularity" class="flex flex-col items-center sm:items-start">
-          <span class="text-[12px] font-bold tracking-wider text-gray-500 uppercase">人气值</span>
+          <span class="text-[12px] font-bold tracking-wider text-gray-500 uppercase">综合热度</span>
           <span class="text-[32px] leading-none font-black text-pink-500 tabular-nums">
             {{ formatInteger(anime.popularity) }}
           </span>

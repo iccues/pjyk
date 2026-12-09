@@ -174,15 +174,15 @@ public class AniListFetchServiceTest {
     public void testNormalizeScore() {
         // AniList: mean=70.0, std=10.0
         // z = (85.0 - 70.0) / 10.0 = 1.5
-        // normalized = 50 + (1.5 * (100 / 6.0)) = 50 + 25 = 75.0
+        // normalized = 70 + 1.5 * 10 = 85.0
         double result = service.normalizeScore(85.0);
 
-        assertEquals(75.0, result, 0.01);
+        assertEquals(85.0, result, 0.01);
     }
 
     @Test
     public void testNormalizePopularity() {
-        assertEquals(1000.0, service.normalizePopularity(1600.0), 0.0001);
+        assertEquals(1000.0, service.normalizePopularity(1600L), 0.0001);
     }
 
     @Test

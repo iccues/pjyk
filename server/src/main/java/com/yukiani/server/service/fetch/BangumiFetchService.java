@@ -71,11 +71,6 @@ public class BangumiFetchService extends AbstractJsonAnimeFetchService {
     }
 
     @Override
-    protected double extractRawPopularity(JsonNode jsonNode) {
-        return jsonNode.path("rating").path("total").asDouble();
-    }
-
-    @Override
     protected Long extractRatingCount(JsonNode jsonNode) {
         return longOrNull(jsonNode.path("rating").path("total"));
     }

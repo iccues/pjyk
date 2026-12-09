@@ -61,7 +61,7 @@ const retry = () => executeQuery({ requestPolicy: "network-only" });
         :animeList="data?.seasonBest.content"
         :fetching="fetching"
       />
-      <!-- 当季最高人气 -->
+      <!-- 当季最高热度 -->
       <AnimeListRow
         :title="`${currentYear}年${SEASON_NAME_MAP[currentSeason]}最热`"
         :more-link="seasonPopularLink"

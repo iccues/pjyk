@@ -11,8 +11,8 @@ import com.yukiani.server.entity.ReviewStatus;
 import com.yukiani.server.repo.AnimeRepository;
 import com.yukiani.server.repo.MappingRepository;
 import com.yukiani.server.service.fetch.AbstractAnimeFetchService;
+import com.yukiani.server.service.fetch.AbstractAnimeFetchService.FetchedMapping;
 import com.yukiani.server.service.fetch.FetchService;
-import com.yukiani.server.service.fetch.FetchedMapping;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -354,7 +354,7 @@ public class AdminMappingControllerTest {
         titles.setTitleNative(titleNative);
         MappingInfo mappingInfo = new MappingInfo(titles, "https://example.com/" + platformId + ".jpg",
                 LocalDate.of(2026, 1, 16));
-        return new FetchedMapping(platformId, mappingInfo, rawScore, 1000, 500L, 1000L);
+        return new FetchedMapping(platformId, mappingInfo, rawScore, 500L, 1000L);
     }
 
     // 辅助方法：创建测试用的 Anime

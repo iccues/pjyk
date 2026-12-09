@@ -40,10 +40,9 @@ public class MappingRepoService {
             existing.setNormalizedScore(m.getNormalizedScore());
             existing.setMappingInfo(m.getMappingInfo());
             existing.setUpdateTime(m.getUpdateTime());
-            existing.setRawPopularity(m.getRawPopularity());
-            existing.setNormalizedPopularity(m.getNormalizedPopularity());
             existing.setRatingCount(m.getRatingCount());
             existing.setMemberCount(m.getMemberCount());
+            existing.setPopularity(m.getPopularity());
 
             Anime anime = existing.getAnime();
             if (anime != null) {
@@ -65,7 +64,6 @@ public class MappingRepoService {
         mappingMetricHistoryRepository.save(new MappingMetricHistory(
                 mapping.getPlatformKey(),
                 mapping.getRawScore(),
-                mapping.getRawPopularity(),
                 mapping.getRatingCount(),
                 mapping.getMemberCount(),
                 mapping.getUpdateTime()

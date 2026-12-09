@@ -304,8 +304,8 @@ public class AnimeQueryResolverTest {
 
     @Test
     public void testAnimeList_SortByPopularity_Descending() throws Exception {
-        createAndSaveAnime("低人气动画", LocalDate.of(2024, 4, 1), 8.0, 100.0);
-        createAndSaveAnime("高人气动画", LocalDate.of(2024, 4, 2), 6.0, 99999.0);
+        createAndSaveAnime("低热度动画", LocalDate.of(2024, 4, 1), 8.0, 100.0);
+        createAndSaveAnime("高热度动画", LocalDate.of(2024, 4, 2), 6.0, 99999.0);
 
         String query = """
                 {
@@ -320,7 +320,7 @@ public class AnimeQueryResolverTest {
                 .andExpect(jsonPath("$.errors").doesNotExist())
                 .andExpect(jsonPath("$.data.animeList.content", hasSize(2)))
                 .andExpect(jsonPath("$.data.animeList.content[0].title.titleNative")
-                        .value("高人气动画"));
+                        .value("高热度动画"));
     }
 
     // ============ 分页测试 ============
@@ -448,9 +448,9 @@ public class AnimeQueryResolverTest {
         mapping.setUpdateTime(Instant.now());
         mapping.setAnime(anime);
         mappingRepository.save(mapping);
-        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), 7.0, 25000.0, 25000L, null,
+        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), 7.0, 25000L, 25000L,
                 Instant.parse("2024-01-01T00:00:00Z")));
-        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), null, null, null, null,
+        historyRepository.save(new MappingMetricHistory(new PlatformKey(Platform.MyAnimeList, "history-test"), null, null, null,
                 Instant.parse("2024-01-03T00:00:00Z")));
         String query = """
                 { anime(animeId: "%s") {
@@ -472,17 +472,17 @@ public class AnimeQueryResolverTest {
                 .andExpect(jsonPath("$.data.anime.metricHistory", hasSize(2)))
                 .andExpect(jsonPath("$.data.anime.metricHistory[1].date").value("2024-01-03"))
                 .andExpect(jsonPath("$.data.anime.metricHistory[1].averageScore").value(nullValue()))
-                .andExpect(jsonPath("$.data.anime.metricHistory[1].popularity").value(0.0))
+                .andExpect(jsonPath("$.data.anime.metricHistory[1].popularity").value(nullValue()))
                 .andExpect(jsonPath("$.data.anime.metricAt.date").value("2024-01-01"))
-                .andExpect(jsonPath("$.data.anime.metricAt.averageScore").value(50.0))
-                .andExpect(jsonPath("$.data.anime.metricAt.popularity").value(10000.0))
+                .andExpect(jsonPath("$.data.anime.metricAt.averageScore").value(70.0))
+                .andExpect(jsonPath("$.data.anime.metricAt.popularity").value(closeTo(10000.0, 0.0001)))
                 .andExpect(jsonPath("$.data.anime.absent").value(nullValue()))
                 .andExpect(jsonPath("$.data.anime.future.date").value("2024-01-03"))
-                .andExpect(jsonPath("$.data.anime.future.popularity").value(0.0))
+                .andExpect(jsonPath("$.data.anime.future.popularity").value(nullValue()))
                 .andExpect(jsonPath("$.data.anime.gap", hasSize(0)))
                 .andExpect(jsonPath("$.data.anime.mappings[0].metricHistory", hasSize(2)))
                 .andExpect(jsonPath("$.data.anime.mappings[0].metricAt.date").value("2024-01-01"))
-                .andExpect(jsonPath("$.data.anime.mappings[0].metricAt.normalizedScore").value(50.0))
+                .andExpect(jsonPath("$.data.anime.mappings[0].metricAt.normalizedScore").value(70.0))
                 .andExpect(jsonPath("$.data.anime.mappings[0].absent").value(nullValue()));
     }
 

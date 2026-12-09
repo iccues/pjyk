@@ -45,13 +45,6 @@ public abstract class AbstractJsonAnimeFetchService extends AbstractAnimeFetchSe
     protected abstract Double extractRawScore(JsonNode jsonNode);
 
     /**
-     * 提取平台原始热度。
-     *
-     * @return 平台原始热度；缺失时返回 0
-     */
-    protected abstract double extractRawPopularity(JsonNode jsonNode);
-
-    /**
      * 提取平台评分人数。
      *
      * @return 评分人数；平台未提供时返回 {@code null}
@@ -122,7 +115,6 @@ public abstract class AbstractJsonAnimeFetchService extends AbstractAnimeFetchSe
                 extractPlatformId(jsonNode),
                 info,
                 extractRawScore(jsonNode),
-                extractRawPopularity(jsonNode),
                 extractRatingCount(jsonNode),
                 extractMemberCount(jsonNode)
         );

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import bilibiliIcon from "@pjyk-web/shared/assets/bilibili.svg";
-import githubIcon from "@pjyk-web/shared/assets/github.svg";
 import douyinIcon from "@pjyk-web/shared/assets/tiktok.svg";
 import xiaohongshuIcon from "@pjyk-web/shared/assets/xiaohongshu.svg";
 
@@ -46,15 +45,6 @@ import LinkButton from "@/components/LinkButton.vue";
       </nav>
       <!-- 站外链接单独成行，避免与文字导航挤在同一行过长。 -->
       <div class="mb-4 flex items-center justify-center gap-5">
-        <a
-          href="https://github.com/iccues/pjyk"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="opacity-60 transition-opacity hover:opacity-100"
-          aria-label="GitHub"
-        >
-          <img :src="githubIcon" alt="" class="size-5" />
-        </a>
         <a
           href="https://space.bilibili.com/3747563725393689"
           target="_blank"

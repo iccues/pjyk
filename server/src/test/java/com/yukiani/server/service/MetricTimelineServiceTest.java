@@ -38,9 +38,9 @@ public class MetricTimelineServiceTest {
     private static final List<PlatformKey> KEYS = List.of(BANGUMI, MAL);
 
     // 测试配置下仅 Bangumi 参与计算的综合评分。
-    private static final double BANGUMI_ONLY_SCORE = 65.6862745098;
+    private static final double BANGUMI_ONLY_SCORE = 79.4117647059;
     // 两个平台的评分权重为 Bangumi : MyAnimeList = 2 : 1。
-    private static final double BOTH_SCORE = 66.0130718954;
+    private static final double BOTH_SCORE = 79.6078431373;
 
     @Resource
     MetricTimelineService metricTimelineService;
@@ -50,8 +50,8 @@ public class MetricTimelineServiceTest {
 
     @BeforeEach
     public void setUp() {
-        record(BANGUMI, noonOf(D1), 7.0, 800.0, 800L);
-        record(MAL, noonOf(D3), 8.0, 25000.0, 25000L);
+        record(BANGUMI, noonOf(D1), 7.0, 800L, 800L);
+        record(MAL, noonOf(D3), 8.0, 25000L, 200000L);
     }
 
     @Test
@@ -74,7 +74,7 @@ public class MetricTimelineServiceTest {
         // MyAnimeList 尚无观测，不参与加权。
         assertEquals(D1, point.date());
         assertEquals(BANGUMI_ONLY_SCORE, point.averageScore(), 0.0001);
-        assertEquals(20000.0, point.popularity(), 0.0001);
+        assertEquals(10000.0, point.popularity(), 0.0001);
     }
 
     @Test
@@ -84,7 +84,8 @@ public class MetricTimelineServiceTest {
         // D4 仍沿用 Bangumi 的 D1 观测。
         assertEquals(BOTH_SCORE, point.averageScore(), 0.0001);
         assertEquals(D3, point.date());
-        assertEquals(30000.0, point.popularity(), 0.0001);
+        // Bangumi 热度 10000、MyAnimeList 热度 80000，按 2 : 1 加权几何平均为 20000。
+        assertEquals(20000.0, point.popularity(), 0.0001);
     }
 
     @Test
@@ -114,7 +115,7 @@ public class MetricTimelineServiceTest {
 
     @Test
     public void testAnimeHistory_GridIsUnionOfObservationDates() {
-        record(BANGUMI, noonOf(D3), 7.5, 900.0, 900L);
+        record(BANGUMI, noonOf(D3), 7.5, 900L, 900L);
 
         List<AnimePoint> points = metricTimelineService.animeHistory(KEYS, D0, D4);
 
@@ -138,8 +139,8 @@ public class MetricTimelineServiceTest {
         assertEquals(D1, point.date());
         assertEquals(7.0, point.rawScore(), 0.0001);
         assertEquals(BANGUMI_ONLY_SCORE, point.normalizedScore(), 0.0001);
-        assertEquals(800.0, point.rawPopularity(), 0.0001);
-        assertEquals(10000.0, point.normalizedPopularity(), 0.0001);
+        assertEquals(800L, point.memberCount());
+        assertEquals(10000.0, point.popularity(), 0.0001);
     }
 
     @Test
@@ -149,7 +150,7 @@ public class MetricTimelineServiceTest {
 
     @Test
     public void testMappingHistory_SameDayObservations_KeepsLast() {
-        record(BANGUMI, noonOf(D1).plusSeconds(3600), 8.0, 800.0, 800L);
+        record(BANGUMI, noonOf(D1).plusSeconds(3600), 8.0, 800L, 800L);
 
         List<MappingPoint> points = metricTimelineService.mappingHistory(BANGUMI, D0, D4);
 
@@ -161,7 +162,7 @@ public class MetricTimelineServiceTest {
     @Test
     public void testMappingHistory_DateBoundaryFollowsSiteTimeZone() {
         // UTC 的 09-02 16:30 对应北京时间的 09-03 00:30（D2）。
-        record(ANILIST, Instant.parse("2026-09-02T16:30:00Z"), 70.0, 16000.0, null);
+        record(ANILIST, Instant.parse("2026-09-02T16:30:00Z"), 70.0, null, 16000L);
 
         List<MappingPoint> points = metricTimelineService.mappingHistory(ANILIST, D0, D4);
 
@@ -193,8 +194,8 @@ public class MetricTimelineServiceTest {
 
     @Test
     public void testMappingMetricAt_MatchesLastPointOfHistory() {
-        record(BANGUMI, noonOf(D3), 7.5, 900.0, 900L);
-        record(BANGUMI, noonOf(D3).plusSeconds(3600), 7.8, 950.0, 950L);
+        record(BANGUMI, noonOf(D3), 7.5, 900L, 900L);
+        record(BANGUMI, noonOf(D3).plusSeconds(3600), 7.8, 950L, 950L);
 
         for (LocalDate day : List.of(D1, D2, D3, D4)) {
             List<MappingPoint> history = metricTimelineService.mappingHistory(BANGUMI, D0, day);
@@ -208,32 +209,32 @@ public class MetricTimelineServiceTest {
     @Test
     public void testSameTimestampUsesLatestIdAndDoesNotRestoreNullMetrics() {
         Instant at = noonOf(D3);
-        record(BANGUMI, at, 8.0, 800.0, 800L);
+        record(BANGUMI, at, 8.0, 800L, 800L);
         record(BANGUMI, at, null, null, null);
 
         MappingPoint point = metricTimelineService.mappingMetricAt(BANGUMI, D3);
         assertNull(point.rawScore());
         assertNull(point.normalizedScore());
-        assertNull(point.rawPopularity());
-        assertNull(point.normalizedPopularity());
+        assertNull(point.memberCount());
+        assertNull(point.popularity());
         assertEquals(point, metricTimelineService.mappingHistory(BANGUMI, D3, D3).getFirst());
         // 沿用区间前的空观测，不回退到更早的有效指标。
         record(MAL, noonOf(D4), null, null, null);
         AnimePoint aggregate = metricTimelineService.animeHistory(KEYS, D4, D4).getFirst();
         assertNull(aggregate.averageScore());
-        assertEquals(0.0, aggregate.popularity());
+        assertNull(aggregate.popularity());
     }
 
     @Test
-    public void testMissingPopularityAggregatesToZero() {
+    public void testMissingPopularityAggregatesToNull() {
         record(ANILIST, noonOf(D1), null, null, null);
         AnimePoint missing = metricTimelineService.animeMetricAt(List.of(ANILIST), D1);
         assertNull(missing.averageScore());
-        assertEquals(0.0, missing.popularity());
-        record(ANILIST, noonOf(D2), null, 0.0, null);
+        assertNull(missing.popularity());
+        record(ANILIST, noonOf(D2), null, null, 0L);
         AnimePoint zero = metricTimelineService.animeMetricAt(List.of(ANILIST), D2);
         assertNull(zero.averageScore());
-        assertEquals(0.0, zero.popularity());
+        assertNull(zero.popularity());
     }
 
     /** 使用站点时区的正午，避开日期边界。 */
@@ -241,9 +242,9 @@ public class MetricTimelineServiceTest {
         return date.atTime(12, 0).atZone(MetricDateUtil.ZONE).toInstant();
     }
 
-    private void record(PlatformKey key, Instant at, Double rawScore, Double rawPopularity, Long ratingCount) {
+    private void record(PlatformKey key, Instant at, Double rawScore, Long ratingCount, Long memberCount) {
         historyRepository.save(new MappingMetricHistory(
-                key, rawScore, rawPopularity, ratingCount, null, at));
+                key, rawScore, ratingCount, memberCount, at));
         historyRepository.flush();
     }
 }

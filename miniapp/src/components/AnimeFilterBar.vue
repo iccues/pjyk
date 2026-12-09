@@ -12,7 +12,7 @@ defineProps<{
   total: number;
 }>();
 
-// 在评分和人气之间切换
+// 在评分和热度之间切换
 const toggleSortBy = () => {
   const sortBy = filters.value.sortBy === "SCORE" ? "POPULARITY" : "SCORE";
   filters.value = { ...filters.value, sortBy };

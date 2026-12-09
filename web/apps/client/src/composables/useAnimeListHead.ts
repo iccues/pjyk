@@ -21,7 +21,7 @@ export function useAnimeListHead(animeListParams: Ref<GetAnimeListQueryVariables
     }
 
     if (animeListParams.value.sortBy === "POPULARITY") {
-      parts.push(" - 按人气排序");
+      parts.push(" - 按热度排序");
     }
 
     return `${parts.join("")} - 有希计划`;
@@ -40,7 +40,7 @@ export function useAnimeListHead(animeListParams: Ref<GetAnimeListQueryVariables
 
     parts.push(`动画列表，按${SORT_BY_NAME_MAP[animeListParams.value.sortBy || "SCORE"]}排序。`);
     parts.push(
-      "有希计划整合 Bangumi、MyAnimeList、AniList 多平台数据，为您提供更客观、更全面的动画评价参考。",
+      "有希计划整合 Bangumi、MyAnimeList、AniList、Filmarks 多平台数据，为您提供更客观、更全面的动画评价参考。",
     );
 
     return parts.join("");
