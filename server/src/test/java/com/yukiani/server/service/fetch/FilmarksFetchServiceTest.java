@@ -7,6 +7,7 @@ import com.yukiani.server.entity.Platform;
 import com.yukiani.server.entity.Season;
 import com.yukiani.server.exception.FetchFailedException;
 import com.yukiani.server.service.MappingRepoService;
+import com.yukiani.server.service.fetch.AbstractAnimeFetchService.FetchedMapping;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
