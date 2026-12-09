@@ -17,9 +17,9 @@ export function useSearchHead(searchParams: Ref<GetAnimeListBySearchQueryVariabl
   const pageDescription = computed(() => {
     const keyword = searchParams.value.keyword?.trim();
     if (keyword) {
-      return `在有希计划上搜索关于“${keyword}”的动画。有希计划整合 Bangumi、MyAnimeList、AniList 多平台数据，为您提供更客观、更全面的动画评价参考。`;
+      return `在有希计划上搜索关于“${keyword}”的动画。有希计划整合 Bangumi、MyAnimeList、AniList、Filmarks 多平台数据，为您提供更客观、更全面的动画评价参考。`;
     }
-    return "在有希计划上搜索动画。有希计划整合 Bangumi、MyAnimeList、AniList 多平台数据，为您提供更客观、更全面的动画评价参考。";
+    return "在有希计划上搜索动画。有希计划整合 Bangumi、MyAnimeList、AniList、Filmarks 多平台数据，为您提供更客观、更全面的动画评价参考。";
   });
 
   const pageUrl = computed(() => {

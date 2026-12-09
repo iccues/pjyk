@@ -31,7 +31,7 @@ const routes = [
           load: () => import("@/docs/content/about.md?raw"),
           title: "关于 - 有希计划",
           description:
-            "有希计划是一个整合 Bangumi、MyAnimeList、AniList 多平台数据的动画综合评分平台。",
+            "有希计划是一个整合 Bangumi、MyAnimeList、AniList、Filmarks 多平台数据的动画综合评分平台。",
         },
       },
       {

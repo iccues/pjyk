@@ -23,20 +23,27 @@ oidc:
 platform:
   bangumi:
     popularity-weight: 2
-    popularity-median: 807.0
+    popularity-median: 2249.0
     score-weight: 2
     score-prior-strength: 50
-    score-mean: 6.41
-    score-std: 0.99
+    score-mean: 6.457
+    score-std: 0.876
   anilist:
     popularity-weight: 1
-    popularity-median: 16513.5
+    popularity-median: 18235.0
     score-weight: 1
-    score-mean: 67.5
-    score-std: 9.36
+    score-mean: 67.878
+    score-std: 9.108
   myanimelist:
     popularity-weight: 1
-    popularity-median: 25071.0
+    popularity-median: 64078.0
     score-weight: 1
-    score-mean: 7.10
-    score-std: 0.780
+    score-mean: 7.082
+    score-std: 0.782
+  filmarks:
+    popularity-weight: 1
+    popularity-median: 1051.5
+    score-weight: 1
+    score-prior-strength: 30
+    score-mean: 3.615
+    score-std: 0.387
