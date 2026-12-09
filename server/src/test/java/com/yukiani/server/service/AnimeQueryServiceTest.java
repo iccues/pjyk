@@ -148,15 +148,15 @@ public class AnimeQueryServiceTest {
 
     @Test
     public void testGetAnimeList_SortByPopularity_ReturnsDescendingOrder() {
-        // 创建不同人气度的动画
-        createAnime("低人气", LocalDate.of(2024, 4, 1), ReviewStatus.APPROVED, 8.0, 500.0);
-        createAnime("高人气", LocalDate.of(2024, 4, 2), ReviewStatus.APPROVED, 8.0, 2000.0);
-        createAnime("中人气", LocalDate.of(2024, 4, 3), ReviewStatus.APPROVED, 8.0, 1000.0);
+        // 创建不同热度的动画
+        createAnime("低热度", LocalDate.of(2024, 4, 1), ReviewStatus.APPROVED, 8.0, 500.0);
+        createAnime("高热度", LocalDate.of(2024, 4, 2), ReviewStatus.APPROVED, 8.0, 2000.0);
+        createAnime("中热度", LocalDate.of(2024, 4, 3), ReviewStatus.APPROVED, 8.0, 1000.0);
 
-        // 执行查询：按人气度排序
+        // 执行查询：按热度排序
         Page<Anime> result = animeQueryService.getAnimeList(null, null, 0, 10, SortBy.POPULARITY);
 
-        // 验证：人气度降序排列
+        // 验证：热度降序排列
         assertNotNull(result);
         assertEquals(3, result.getTotalElements());
         assertEquals(2000.0, result.getContent().get(0).getPopularity());

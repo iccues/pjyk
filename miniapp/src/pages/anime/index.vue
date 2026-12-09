@@ -149,7 +149,7 @@ useShareAppMessage(() => ({
       </view>
 
       <view>
-        <view class="text-[24px] font-bold text-gray-500">人气值</view>
+        <view class="text-[24px] font-bold text-gray-500">综合热度</view>
         <view
           v-if="anime.popularity != null"
           class="font-number mt-1 text-[64px] leading-none font-black text-pink-500 tabular-nums"

@@ -37,5 +37,5 @@ export const SEASON_OPTIONS: SelectOption<Season | undefined>[] = [
  */
 export const SORT_BY_LABELS: Record<SortBy, string> = {
   SCORE: "评分",
-  POPULARITY: "人气",
+  POPULARITY: "热度",
 };

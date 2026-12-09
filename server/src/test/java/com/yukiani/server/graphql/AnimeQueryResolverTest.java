@@ -304,8 +304,8 @@ public class AnimeQueryResolverTest {
 
     @Test
     public void testAnimeList_SortByPopularity_Descending() throws Exception {
-        createAndSaveAnime("低人气动画", LocalDate.of(2024, 4, 1), 8.0, 100.0);
-        createAndSaveAnime("高人气动画", LocalDate.of(2024, 4, 2), 6.0, 99999.0);
+        createAndSaveAnime("低热度动画", LocalDate.of(2024, 4, 1), 8.0, 100.0);
+        createAndSaveAnime("高热度动画", LocalDate.of(2024, 4, 2), 6.0, 99999.0);
 
         String query = """
                 {
@@ -320,7 +320,7 @@ public class AnimeQueryResolverTest {
                 .andExpect(jsonPath("$.errors").doesNotExist())
                 .andExpect(jsonPath("$.data.animeList.content", hasSize(2)))
                 .andExpect(jsonPath("$.data.animeList.content[0].title.titleNative")
-                        .value("高人气动画"));
+                        .value("高热度动画"));
     }
 
     // ============ 分页测试 ============

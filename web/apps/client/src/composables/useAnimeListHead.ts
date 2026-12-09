@@ -21,7 +21,7 @@ export function useAnimeListHead(animeListParams: Ref<GetAnimeListQueryVariables
     }
 
     if (animeListParams.value.sortBy === "POPULARITY") {
-      parts.push(" - 按人气排序");
+      parts.push(" - 按热度排序");
     }
 
     return `${parts.join("")} - 有希计划`;

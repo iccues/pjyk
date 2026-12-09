@@ -21,7 +21,7 @@ const isPopularity = computed(() => props.sortBy === "POPULARITY");
 
 const score = computed(() => props.anime.averageScore?.toFixed(1));
 
-// 右侧大号数据：按人气排序时显示万为单位的人气，否则显示评分
+// 右侧大号数据：按热度排序时显示万为单位的热度，否则显示评分
 const highlight = computed(() => {
   if (isPopularity.value) {
     return props.anime.popularity != null ? formatWan(props.anime.popularity) : undefined;
@@ -29,7 +29,7 @@ const highlight = computed(() => {
   return score.value ? { value: score.value, unit: "" } : undefined;
 });
 
-// 开播日期和另一项数据，例如 2024-10-03 · 人气 121.5万
+// 开播日期和另一项数据，例如 2024-10-03 · 热度 121.5万
 const meta = computed(() => {
   const parts: string[] = [];
   if (props.anime.startDate) parts.push(props.anime.startDate);
@@ -37,7 +37,7 @@ const meta = computed(() => {
     if (score.value) parts.push(`评分 ${score.value}`);
   } else if (props.anime.popularity != null) {
     const { value, unit } = formatWan(props.anime.popularity);
-    parts.push(`人气 ${value}${unit}`);
+    parts.push(`热度 ${value}${unit}`);
   }
   return parts.join(" · ");
 });
@@ -99,7 +99,7 @@ const openDetail = () => {
       </view>
     </view>
 
-    <!-- 评分或人气 -->
+    <!-- 评分或热度 -->
     <view class="shrink-0 text-right">
       <view
         v-if="highlight"
@@ -110,7 +110,7 @@ const openDetail = () => {
         }}<text v-if="highlight.unit" class="ml-0.5 text-[24px]">{{ highlight.unit }}</text>
       </view>
       <view v-else class="text-[32px] leading-none text-gray-400">—</view>
-      <view class="mt-1.5 text-[22px] text-gray-400">{{ isPopularity ? "人气" : "评分" }}</view>
+      <view class="mt-1.5 text-[22px] text-gray-400">{{ isPopularity ? "热度" : "评分" }}</view>
     </view>
   </view>
 </template>
