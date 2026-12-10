@@ -60,6 +60,8 @@ type Mapping {
     ratingCount: Int
     memberCount: Int
     popularity: Float
+    rawPopularity: Float @deprecated
+    normalizedPopularity: Float @deprecated
     metricHistory(from: String!, to: String!): [MappingMetricPoint!]!
     metricAt(at: String!): MappingMetricPoint
 }

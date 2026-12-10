@@ -60,6 +60,8 @@ public interface GraphQLTypeMapper {
     }
 
     @Mapping(target = "mappingId", source = "mappingId", qualifiedByName = "longToString")
+    @Mapping(target = "rawPopularity", source = "memberCount")
+    @Mapping(target = "normalizedPopularity", source = "popularity")
     @Mapping(target = "metricHistory", ignore = true)
     @Mapping(target = "metricAt", ignore = true)
     com.yukiani.server.generated.types.Mapping toGraphQLMapping(
